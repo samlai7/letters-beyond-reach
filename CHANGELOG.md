@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Added
 
+- Product-led Chinese and English READMEs with privacy-reviewed desktop and mobile screenshots generated from explicitly fictional content.
 - Public-maintenance policies covering security, privacy, contributions, community conduct, trademarks, third-party notices, and known limitations.
 - Technical documentation for architecture, threat boundaries, cryptography, backups, deployment, testing, and releases.
 - Repository hygiene, continuous integration, CodeQL scanning, dependency updates, and issue and pull-request templates.
