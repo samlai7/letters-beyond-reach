@@ -1,6 +1,6 @@
 # Known limitations — 0.1 release candidate
 
-This document records boundaries that should be visible before anyone relies on the application. It is not a vulnerability list and does not replace [SECURITY.md](SECURITY.md).
+This document records boundaries that should be visible before anyone relies on the application. It is not a vulnerability list and does not replace [SECURITY.md](../.github/SECURITY.md).
 
 ## Security review status
 

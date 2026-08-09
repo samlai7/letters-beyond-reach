@@ -3,11 +3,13 @@ import { resolve, relative } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
 const requiredFiles = [
-  'LICENSE', 'README.md', 'SECURITY.md', 'PRIVACY.md', 'CONTRIBUTING.md',
-  'CODE_OF_CONDUCT.md', 'CHANGELOG.md', 'KNOWN_LIMITATIONS.md', 'TRADEMARKS.md',
-  'THIRD_PARTY_NOTICES.md', '.gitignore', '.nvmrc', 'docs/THREAT_MODEL.md',
+  'LICENSE', 'README.md', '.github/SECURITY.md', 'docs/PRIVACY.md',
+  '.github/CONTRIBUTING.md', '.github/CODE_OF_CONDUCT.md', 'CHANGELOG.md',
+  'docs/KNOWN_LIMITATIONS.md', 'docs/TRADEMARKS.md',
+  'docs/THIRD_PARTY_NOTICES.md', '.gitignore', '.nvmrc', 'docs/THREAT_MODEL.md',
   'docs/CRYPTOGRAPHY.md', 'docs/BACKUP_FORMAT.md', 'docs/DEPLOYMENT.md',
-  'docs/TESTING.md', 'docs/RELEASE_CHECKLIST.md', 'vercel.json',
+  'docs/TESTING.md', 'docs/RELEASE_CHECKLIST.md',
+  'docs/design/PRODUCT_DECISIONS.md', 'docs/design/DESIGN_SYSTEM.md', 'vercel.json',
   'tests/fixtures/v1-synthetic.jiyuan', 'tests/fixtures/README.md',
   '.env.example',
 ]

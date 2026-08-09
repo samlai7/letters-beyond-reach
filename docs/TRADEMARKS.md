@@ -1,6 +1,6 @@
 # Trademark policy
 
-The source code in this repository is licensed under the GNU Affero General Public License as described in [LICENSE](LICENSE). That copyright license does not grant permission to use project names, logos, icons, trade dress, domain names, or other source identifiers as trademarks.
+The source code in this repository is licensed under the GNU Affero General Public License as described in [LICENSE](../LICENSE). That copyright license does not grant permission to use project names, logos, icons, trade dress, domain names, or other source identifiers as trademarks.
 
 “寄往远方”, “寄往遠方”, “Letters Beyond Reach”, the application icon, and confusingly similar names or marks are referred to in this policy as the **Project Marks**. Rights in a Project Mark arise only to the extent recognized by applicable law; this policy does not assert rights that do not exist.
 

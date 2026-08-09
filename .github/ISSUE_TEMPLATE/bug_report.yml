@@ -7,7 +7,7 @@ body:
       value: |
         Thank you for helping. **Do not upload real letters, handwriting, passwords, browser profiles, IndexedDB dumps, PDFs, or `.jiyuan` backups—even encrypted ones.** Use fictional data and a disposable browser profile.
 
-        Possible security vulnerabilities must not be reported here. Use the private reporting channel described in `SECURITY.md`. If that channel is not visible, do not publish sensitive details.
+        Possible security vulnerabilities must not be reported here. Use the private reporting channel described in `.github/SECURITY.md`. If that channel is not visible, do not publish sensitive details.
 
   - type: checkboxes
     id: privacy

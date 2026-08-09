@@ -26,7 +26,7 @@ List exact browsers, operating systems, commands, and any checks not run:
 - [ ] This change and its evidence contain only synthetic letter content and disposable backups.
 - [ ] No real letter, handwriting, password, browser profile, IndexedDB dump, `.jiyuan` file, or personal screenshot is attached.
 - [ ] New network destinations, permissions, telemetry, logs, or third-party assets are absent—or are explained and documented below.
-- [ ] Security-sensitive details are being handled privately under `SECURITY.md`, not disclosed in this pull request.
+- [ ] Security-sensitive details are being handled privately under `.github/SECURITY.md`, not disclosed in this pull request.
 
 ## Compatibility and documentation
 

@@ -7,9 +7,9 @@ No public release should be inferred from this checklist or from the package ver
 - [ ] Confirm who is authorized to release and sign artifacts.
 - [ ] Record an accurate copyright-holder name and year if a collective project notice is used; do not infer identity from a local account or repository handle.
 - [ ] Verify `LICENSE` is the official GNU AGPL version 3 text and project notices state AGPL-3.0-or-later.
-- [ ] Review `NOTICE.md`, `THIRD_PARTY_NOTICES.md`, and the dependency license inventory against the lockfile and shipped bundle.
+- [ ] Review `NOTICE.md`, `docs/THIRD_PARTY_NOTICES.md`, and the dependency license inventory against the lockfile and shipped bundle.
 - [ ] Confirm every included image, icon, font, text, and generated artifact may be redistributed; remove personal or test artifacts from the release tree.
-- [ ] Review `TRADEMARKS.md` and avoid implying endorsement of forks.
+- [ ] Review `docs/TRADEMARKS.md` and avoid implying endorsement of forks.
 - [ ] Enable private vulnerability reporting and verify that the Code of Conduct points to GitHub's current private abuse-reporting flow without publishing a personal mailbox by default.
 - [ ] Publish a real operator contact and deployment-specific privacy/log-retention notice.
 - [ ] Configure a visible Corresponding Source link for the exact running version; do not ship a placeholder repository URL.
@@ -17,7 +17,7 @@ No public release should be inferred from this checklist or from the package ver
 ## 2. Claims and documentation
 
 - [ ] Keep the statement that the project has **not undergone an independent security audit** unless a verifiable audit is actually published.
-- [ ] Confirm `SECURITY.md`, `PRIVACY.md`, `KNOWN_LIMITATIONS.md`, threat model, cryptography, backup, deployment, and testing docs match the code.
+- [ ] Confirm `.github/SECURITY.md`, `docs/PRIVACY.md`, `docs/KNOWN_LIMITATIONS.md`, threat model, cryptography, backup, deployment, and testing docs match the code.
 - [ ] Confirm public copy does not call device mode a login boundary, zero-knowledge system, or protection from hostile same-origin code.
 - [ ] Disclose offline password guessing, clear metadata, host/CDN logging, plaintext print/PDF copies, deletion limits, autosave risk, and root-path-only deployment.
 - [ ] Confirm product copy makes no guaranteed clinical, therapeutic, grief-recovery, or “energy” outcome claim.

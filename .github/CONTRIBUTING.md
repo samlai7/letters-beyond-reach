@@ -57,7 +57,7 @@ Contributions should:
 - keep destructive actions explicit, understandable, and recoverable where the data model permits;
 - update threat, privacy, backup, deployment, and migration documentation when their assumptions change.
 
-Historical images under `design/` are references, not tests and not automatically authoritative over the current application.
+Historical design images, when present in a development workspace, are references rather than tests and are not automatically authoritative over the current application.
 
 ## Security-sensitive changes
 

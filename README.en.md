@@ -8,7 +8,7 @@ Some people are gone, some relationships belong to the past, and some words simp
 
 Letters Beyond Reach is a local-first, installable web app for phones and computers. It requires no account, analyses no emotions, includes no advertising or analytics, and never uses AI to impersonate the person you miss.
 
-![Letters Beyond Reach home screen](docs/assets/product-home-desktop.webp)
+![Letters Beyond Reach home screen](docs/assets/product-en-home-desktop.webp)
 
 _Every product screenshot was created in an isolated browser with fictional names and fictional letter text. None depicts a real person, letter, or experience._
 
@@ -26,8 +26,8 @@ Start with the name you naturally use. A restrained set of prompts is available 
 
 <table>
   <tr>
-    <td width="70%"><img src="docs/assets/product-editor-desktop.webp" alt="Desktop writing screen with a collapsible prompt rail"></td>
-    <td width="30%"><img src="docs/assets/product-editor-mobile.webp" alt="Mobile writing screen"></td>
+    <td width="70%"><img src="docs/assets/product-en-editor-desktop.webp" alt="Desktop writing screen with a collapsible prompt rail"></td>
+    <td width="30%"><img src="docs/assets/product-en-editor-mobile.webp" alt="Mobile writing screen"></td>
   </tr>
   <tr>
     <td align="center">Desktop: paper, prompts, and the sealing action</td>
@@ -39,8 +39,8 @@ After sealing, the letter enters the local mailbox. It is immutable but remains 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/product-mailbox-desktop.webp" alt="A sealed letter in the faraway mailbox"></td>
-    <td width="50%"><img src="docs/assets/product-reader-desktop.webp" alt="Rereading a sealed letter"></td>
+    <td width="50%"><img src="docs/assets/product-en-mailbox-desktop.webp" alt="A sealed letter in the faraway mailbox"></td>
+    <td width="50%"><img src="docs/assets/product-en-reader-desktop.webp" alt="Rereading a sealed letter"></td>
   </tr>
   <tr>
     <td align="center">The faraway mailbox</td>
@@ -70,7 +70,7 @@ Important boundaries:
 - A host or CDN may still log IP addresses, access times, and static-file requests. Printed and PDF copies have left the encrypted mailbox and must be protected separately.
 - This project has not received an independent security audit.
 
-Read the [privacy notice](PRIVACY.md), [threat model](docs/THREAT_MODEL.md), [cryptography notes](docs/CRYPTOGRAPHY.md), [backup format](docs/BACKUP_FORMAT.md), and [known limitations](KNOWN_LIMITATIONS.md). Follow [SECURITY.md](SECURITY.md) for vulnerability reports, and never attach real letters, screenshots, or `.jiyuan` files to public issues.
+Read the [privacy notice](docs/PRIVACY.md), [threat model](docs/THREAT_MODEL.md), [cryptography notes](docs/CRYPTOGRAPHY.md), [backup format](docs/BACKUP_FORMAT.md), and [known limitations](docs/KNOWN_LIMITATIONS.md). Follow the [security policy](.github/SECURITY.md) for vulnerability reports, and never attach real letters, screenshots, or `.jiyuan` files to public issues.
 
 ## Run locally
 
@@ -104,6 +104,6 @@ v0.1 supports a dedicated origin at the root path `/`; default GitHub Pages proj
 
 ## Open source and contributing
 
-Code and repository-distributed assets are licensed under the [GNU Affero General Public License v3.0 or later](LICENSE). Names and marks remain subject to the separate [trademark policy](TRADEMARKS.md). Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before contributing.
+Code and repository-distributed assets are licensed under the [GNU Affero General Public License v3.0 or later](LICENSE). Names and marks remain subject to the separate [trademark policy](docs/TRADEMARKS.md). Read the [contribution guide](.github/CONTRIBUTING.md) and [Code of Conduct](.github/CODE_OF_CONDUCT.md) before contributing.
 
 If there is an immediate risk of harm to yourself or someone else, contact local emergency services or a trusted person nearby. This app is not a therapy or crisis-intervention service.

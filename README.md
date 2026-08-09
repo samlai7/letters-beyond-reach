@@ -70,7 +70,7 @@ _所有产品截图均由隔离浏览器使用虚构称呼和虚构正文生成�
 - 托管服务或 CDN 仍可能记录 IP、访问时间与静态文件请求。打印件和 PDF 已离开加密信箱，需自行妥善保管。
 - 本项目尚未经过独立安全审计。
 
-完整说明见[隐私说明](PRIVACY.md)、[威胁模型](docs/THREAT_MODEL.md)、[密码学说明](docs/CRYPTOGRAPHY.md)、[备份格式](docs/BACKUP_FORMAT.md)和[已知限制](KNOWN_LIMITATIONS.md)。发现安全问题时请遵循 [SECURITY.md](SECURITY.md)，不要在公开 issue 中上传真实信件、截图或 `.jiyuan` 文件。
+完整说明见[隐私说明](docs/PRIVACY.md)、[威胁模型](docs/THREAT_MODEL.md)、[密码学说明](docs/CRYPTOGRAPHY.md)、[备份格式](docs/BACKUP_FORMAT.md)和[已知限制](docs/KNOWN_LIMITATIONS.md)。发现安全问题时请遵循[安全政策](.github/SECURITY.md)，不要在公开 issue 中上传真实信件、截图或 `.jiyuan` 文件。
 
 ## 本地运行
 
@@ -104,6 +104,6 @@ v0.1 只支持部署在独立域名的根路径 `/`，不支持默认的 GitHub 
 
 ## 开源与参与
 
-代码和随仓库分发的资产采用 [GNU Affero General Public License v3.0 or later](LICENSE)。名称与标识另受[商标政策](TRADEMARKS.md)约束。贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+代码和随仓库分发的资产采用 [GNU Affero General Public License v3.0 or later](LICENSE)。名称与标识另受[商标政策](docs/TRADEMARKS.md)约束。贡献前请阅读[贡献指南](.github/CONTRIBUTING.md)和[社区行为准则](.github/CODE_OF_CONDUCT.md)。
 
 如果此刻有伤害自己或他人的风险，请立即联系所在地紧急服务或身边可信的人。本应用不是心理治疗或危机干预服务。

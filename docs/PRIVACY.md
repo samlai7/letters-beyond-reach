@@ -30,7 +30,7 @@ In default **device mode**, the browser stores a non-extractable AES key next to
 
 In **passphrase mode**, the data-encryption key is wrapped with a key derived from the user's passphrase. The application cannot recover a forgotten passphrase. An attacker with a copy of the stored material can make password guesses offline, so a long, unique passphrase is important.
 
-These modes and their parameters are documented in [CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md). The project has not undergone an independent security audit.
+These modes and their parameters are documented in [CRYPTOGRAPHY.md](CRYPTOGRAPHY.md). The project has not undergone an independent security audit.
 
 ## Network and hosting metadata
 
@@ -52,7 +52,7 @@ None of these actions guarantees forensic erasure from flash storage, device sna
 
 ## Sensitive support requests
 
-Never attach real letters, screenshots showing real letter text, vault passwords, backup passwords, browser profiles, IndexedDB dumps, or `.jiyuan` backup files to public issues. Use synthetic examples. Suspected vulnerabilities belong in the private reporting channel described in [SECURITY.md](SECURITY.md).
+Never attach real letters, screenshots showing real letter text, vault passwords, backup passwords, browser profiles, IndexedDB dumps, or `.jiyuan` backup files to public issues. Use synthetic examples. Suspected vulnerabilities belong in the private reporting channel described in [SECURITY.md](../.github/SECURITY.md).
 
 ## Well-being boundary
 

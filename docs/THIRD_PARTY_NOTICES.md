@@ -50,7 +50,7 @@ The lockfile is the authoritative inventory for exact versions. Before each rele
 
 ## Community documentation
 
-`CODE_OF_CONDUCT.md` is adapted from Contributor Covenant version 2.1 and retains its attribution. Contributor Covenant 2.1 is licensed under Creative Commons Attribution 4.0 International (`CC-BY-4.0`).
+`.github/CODE_OF_CONDUCT.md` is adapted from Contributor Covenant version 2.1 and retains its attribution. Contributor Covenant 2.1 is licensed under Creative Commons Attribution 4.0 International (`CC-BY-4.0`).
 
 ## Icons, fonts, and network resources
 
