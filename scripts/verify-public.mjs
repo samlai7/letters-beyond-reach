@@ -3,7 +3,7 @@ import { resolve, relative } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
 const requiredFiles = [
-  'LICENSE', 'README.md', '.github/SECURITY.md', 'docs/PRIVACY.md',
+  'LICENSE', 'README.md', 'README.zh-CN.md', '.github/SECURITY.md', 'docs/PRIVACY.md',
   '.github/CONTRIBUTING.md', '.github/CODE_OF_CONDUCT.md', 'CHANGELOG.md',
   'docs/KNOWN_LIMITATIONS.md', 'docs/TRADEMARKS.md',
   'docs/THIRD_PARTY_NOTICES.md', '.gitignore', '.nvmrc', 'docs/THREAT_MODEL.md',
@@ -16,6 +16,15 @@ const requiredFiles = [
 
 const missing = requiredFiles.filter((path) => !existsSync(resolve(root, path)))
 if (missing.length) throw new Error(`Missing public-review files: ${missing.join(', ')}`)
+
+const defaultReadme = readFileSync(resolve(root, 'README.md'), 'utf8')
+const simplifiedChineseReadme = readFileSync(resolve(root, 'README.zh-CN.md'), 'utf8')
+if (!defaultReadme.startsWith('# Letters Beyond Reach\n') || !defaultReadme.includes('[简体中文](README.zh-CN.md)')) {
+  throw new Error('README.md must remain the English default introduction with a simplified-Chinese link.')
+}
+if (!simplifiedChineseReadme.startsWith('# 寄往远方\n') || !simplifiedChineseReadme.includes('[English](README.md)')) {
+  throw new Error('README.zh-CN.md must retain the complete simplified-Chinese introduction and English link.')
+}
 
 const packageJson = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
 if (packageJson.license !== 'AGPL-3.0-or-later') throw new Error('package.json license must match LICENSE.')

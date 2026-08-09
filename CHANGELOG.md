@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. The format 
 ### Added
 
 - Product-led Chinese and English READMEs with independently localized, privacy-reviewed desktop and mobile screenshots generated from explicitly fictional content.
+- English is now the default repository introduction, with the complete simplified-Chinese introduction retained as `README.zh-CN.md`.
 - A cleaner repository layout that keeps community health files under `.github/` and supporting product, engineering, privacy, and legal documentation under `docs/`.
 - Public-maintenance policies covering security, privacy, contributions, community conduct, trademarks, third-party notices, and known limitations.
 - Technical documentation for architecture, threat boundaries, cryptography, backups, deployment, testing, and releases.
