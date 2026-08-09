@@ -1,0 +1,20 @@
+{
+  "name": "Letters Beyond Reach",
+  "short_name": "Beyond Reach",
+  "description": "A quiet, private place to write to someone who cannot receive your letters.",
+  "lang": "en",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f3efe8",
+  "theme_color": "#f3efe8",
+  "categories": ["lifestyle", "writing"],
+  "icons": [
+    { "src": "/icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

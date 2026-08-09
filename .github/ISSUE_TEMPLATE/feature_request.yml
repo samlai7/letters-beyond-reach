@@ -1,0 +1,60 @@
+name: Feature request
+description: Propose a focused improvement that preserves the local-first product boundary.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please explain the user need without sharing a real letter or private grief story. Use fictional examples. Do not attach `.jiyuan` backups, passwords, browser data, or personal screenshots.
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This proposal and its examples contain no real letters, secrets, or personal data.
+          required: true
+
+  - type: textarea
+    id: need
+    attributes:
+      label: User need
+      description: What should a person be able to accomplish, and where in the journey do they get stuck?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed experience
+      description: Describe behavior rather than only visual styling.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Include a simpler workflow or a no-change option where relevant.
+
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Privacy, security, and compatibility impact
+      description: Discuss network requests, stored metadata, permissions, encryption, backup format, deletion, multi-tab behavior, and migration as applicable.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: product
+    attributes:
+      label: Product fit
+      options:
+        - label: I considered both mobile and desktop use.
+          required: true
+        - label: I considered simplified Chinese, traditional Chinese, and English.
+          required: true
+        - label: I considered offline, backup, accessibility, and print/PDF behavior where relevant.
+          required: true
+        - label: The proposal does not depend on emotional scoring, engagement pressure, tracking, or simulating a recipient's reply.
+          required: true

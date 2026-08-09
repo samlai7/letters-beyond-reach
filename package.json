@@ -1,0 +1,64 @@
+{
+  "name": "letters-to-faraway",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A local-first, encrypted place to write letters to someone who cannot receive them.",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samlai7/letters-beyond-reach.git"
+  },
+  "bugs": {
+    "url": "https://github.com/samlai7/letters-beyond-reach/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.12 <23",
+    "npm": ">=10 <11"
+  },
+  "packageManager": "npm@10.9.8",
+  "keywords": [
+    "letter-writing",
+    "local-first",
+    "privacy",
+    "pwa",
+    "grief"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -b",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json --noEmit",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "verify:public": "node scripts/verify-public.mjs",
+    "verify:dist": "node scripts/verify-dist.mjs",
+    "verify:reproducible": "node scripts/verify-reproducible-build.mjs",
+    "verify": "npm run test:run && npm run typecheck:e2e && npm run build && npm run verify:public && npm run verify:dist && npm run check:licenses",
+    "audit:deps": "npm audit --registry=https://registry.npmjs.org"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.12.1",
+    "@playwright/test": "1.62.1",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.7.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^5.0.1",
+    "fake-indexeddb": "6.2.5",
+    "jsdom": "^26.1.0",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.3",
+    "vitest": "^3.2.4"
+  }
+}

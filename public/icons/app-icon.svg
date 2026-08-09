@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">寄往远方</title>
+  <desc id="description">一张安静展开的信纸与一笔朱红色墨迹</desc>
+  <rect width="512" height="512" fill="#f4efe6" />
+  <path d="M118 88h276c16 0 28 12 28 28v280c0 16-12 28-28 28H118c-16 0-28-12-28-28V116c0-16 12-28 28-28Z" fill="#18242c" />
+  <path d="M136 120h240c8 0 14 6 14 14v244c0 8-6 14-14 14H136c-8 0-14-6-14-14V134c0-8 6-14 14-14Z" fill="#fbf8f2" />
+  <path d="M160 120v272" stroke="#a31b1b" stroke-width="12" />
+  <path d="M203 195h126M203 251h152M203 307h94" stroke="#18242c" stroke-width="13" stroke-linecap="round" opacity=".88" />
+  <path d="M297 342c15-8 30-10 44-6" fill="none" stroke="#a31b1b" stroke-width="10" stroke-linecap="round" />
+</svg>

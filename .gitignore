@@ -1,0 +1,42 @@
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Browser and test artifacts
+.playwright-cli/
+playwright-report/
+test-results/
+*.log
+
+# Private user exports: never commit real letters or backups
+*.jiyuan
+!tests/fixtures/v1-synthetic.jiyuan
+*.pdf
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.crt
+
+# Editor and operating-system files
+.DS_Store
+.idea/
+.vscode/
+.vercel/
+
+# Workspace-internal material, not part of the public project
+AGENTS.md
+sources/
+.agents/
+.codex/
+
+# Historical/generated design material is not a release artifact
+design/concepts/
+design/audit/

@@ -1,0 +1,94 @@
+name: Bug report
+description: Report a reproducible problem using synthetic content only.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping. **Do not upload real letters, handwriting, passwords, browser profiles, IndexedDB dumps, PDFs, or `.jiyuan` backups—even encrypted ones.** Use fictional data and a disposable browser profile.
+
+        Possible security vulnerabilities must not be reported here. Use the private reporting channel described in `SECURITY.md`. If that channel is not visible, do not publish sensitive details.
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy and disclosure check
+      options:
+        - label: I am using synthetic content and have removed personal data, secrets, and backup files.
+          required: true
+        - label: This is not a vulnerability report or disclosure of a security exploit.
+          required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the problem without including real letter content.
+      placeholder: A concise description of the observed behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Synthetic reproduction
+      description: Give the smallest sequence that reproduces the problem in a disposable profile.
+      placeholder: |
+        1. Open...
+        2. Create fictional recipient...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: input
+    id: revision
+    attributes:
+      label: Version or revision
+      description: Tag, commit identifier, or “development branch”; do not invent one.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and operating system
+      placeholder: Browser version, OS version, installed PWA or browser tab
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Writing or autosave
+        - Handwriting
+        - Sealing, reading, or deletion
+        - Language or layout
+        - Print or PDF
+        - Passphrase or locking
+        - Backup or recovery
+        - Installation, offline use, or updates
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostics
+      description: Optional console text or synthetic screenshot. Remove paths, names, content, keys, passwords, and identifiers first.
