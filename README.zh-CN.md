@@ -98,7 +98,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run verify` 会运行类型检查、33 项单元/界面/数据库/加密信箱集成测试、生产构建、CSP/PWA 产物检查、公开边界检查和依赖许可证检查。完整矩阵见[测试说明](docs/TESTING.md)。
+`npm run verify` 会运行类型检查、39 项单元/界面/数据库/加密信箱集成测试、生产构建、CSP/PWA 产物检查、公开边界检查和依赖许可证检查。完整矩阵见[测试说明](docs/TESTING.md)。
 
 v0.1 只支持部署在独立域名的根路径 `/`，不支持默认的 GitHub Pages 项目子路径。生产环境必须使用 HTTPS、独立 origin，并由托管层发送安全响应头。仓库提供可审查的 `vercel.json`；部署前请完成[部署说明](docs/DEPLOYMENT.md)与[发布清单](docs/RELEASE_CHECKLIST.md)。
 

@@ -3,6 +3,7 @@ import { AppHeader } from '../components/AppHeader'
 import { HandwritingCanvas } from '../components/HandwritingCanvas'
 import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
+import { toLocalDateString, useLocalToday } from '../hooks/useLocalToday'
 import { useI18n } from '../i18n'
 import { hasLetterContent } from '../lib/vault'
 import type { Letter, LetterMode, Recipient, Stroke } from '../lib/vault'
@@ -66,6 +67,7 @@ export function EditorScreen({
   const [sealError, setSealError] = useState('')
   const [sealing, setSealing] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const today = useLocalToday()
   const prompts = useMemo(() => [
     t('editor.prompt1'),
     t('editor.prompt2'),
@@ -76,7 +78,8 @@ export function EditorScreen({
 
   const hasContent = hasLetterContent(draft)
 
-  const date = useMemo(() => formatDate(draft.createdAt), [draft.createdAt, formatDate])
+  const date = useMemo(() => formatDate(today), [formatDate, today])
+  const dateTime = toLocalDateString(today)
   const railToggleLabel = railCollapsed ? t('editor.expandSidebar') : t('editor.collapseSidebar')
 
   const insertPrompt = (prompt: string) => {
@@ -181,7 +184,7 @@ export function EditorScreen({
           </div>
 
           <div className={`letter-sheet letter-sheet--${draft.mode} letter-sheet--face-${letterface}`}>
-            <time dateTime={draft.createdAt}>{date}</time>
+            <time dateTime={dateTime}>{date}</time>
             {draft.mode === 'typed' ? (
               <div className="typed-letter">
                 <p className="letter-salutation">{recipient.displayName}{locale === 'en' ? ',' : '：'}</p>

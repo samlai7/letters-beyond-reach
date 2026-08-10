@@ -13,6 +13,10 @@ All notable changes to this project will be documented in this file. The format 
 - Technical documentation for architecture, threat boundaries, cryptography, backups, deployment, testing, and releases.
 - Repository hygiene, continuous integration, CodeQL scanning, dependency updates, and issue and pull-request templates.
 
+### Fixed
+
+- Editing drafts now show the current local calendar day, update at local midnight or when the page resumes, and keep the date fixed once the letter is sealed.
+
 ## [0.1.0] - Unreleased
 
 This section describes the initial release candidate. It is not evidence that `0.1.0` has been published or independently audited.

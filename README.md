@@ -98,7 +98,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run verify` covers type checking, 33 unit, UI, database, and encrypted-vault integration tests, a production build, CSP/PWA artifact checks, the public-source boundary, and dependency licences. See [testing](docs/TESTING.md) for the full matrix.
+`npm run verify` covers type checking, 39 unit, UI, database, and encrypted-vault integration tests, a production build, CSP/PWA artifact checks, the public-source boundary, and dependency licences. See [testing](docs/TESTING.md) for the full matrix.
 
 v0.1 supports a dedicated origin at the root path `/`; default GitHub Pages project subpaths are not supported. Production requires HTTPS, a dedicated origin, and host-level security headers. The repository includes an auditable `vercel.json`; follow the [deployment guide](docs/DEPLOYMENT.md) and [release checklist](docs/RELEASE_CHECKLIST.md) before publishing a hosted build.
 
