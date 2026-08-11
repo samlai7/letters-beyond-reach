@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AppHeader } from '../components/AppHeader'
 import { HandwritingCanvas } from '../components/HandwritingCanvas'
 import { Icon } from '../components/Icon'
@@ -20,10 +20,13 @@ interface EditorScreenProps {
   railCollapsed: boolean
   onBack: () => void
   onSettings: () => void
+  onHelp: () => void
   onAddRecipient: () => void
   onRailCollapsedChange: (collapsed: boolean) => void
   onRecipientChange: (recipientId: string) => void
-  onDraftChange: (patch: Partial<Pick<Letter, 'body' | 'strokes' | 'mode' | 'canvasAspect' | 'recipientId'>>) => void
+  onDraftChange: (patch: Partial<Pick<Letter, 'body' | 'strokes' | 'mode' | 'canvasAspect'>>) => void
+  onRetrySave: () => Promise<void> | void
+  onCopyDraft: () => Promise<boolean>
   onSeal: (title?: string) => Promise<void>
 }
 
@@ -37,7 +40,7 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
   }[status]
 
   return (
-    <span className={`save-indicator save-indicator--${status}`} role={status === 'error' ? 'alert' : 'status'}>
+    <span className={`save-indicator save-indicator--${status}`} role="status">
       {status === 'saved' ? <Icon name="check" /> : null}
       <span>{text}</span>
     </span>
@@ -53,10 +56,13 @@ export function EditorScreen({
   railCollapsed,
   onBack,
   onSettings,
+  onHelp,
   onAddRecipient,
   onRailCollapsedChange,
   onRecipientChange,
   onDraftChange,
+  onRetrySave,
+  onCopyDraft,
   onSeal,
 }: EditorScreenProps) {
   const { formatDate, locale, t } = useI18n()
@@ -66,7 +72,10 @@ export function EditorScreen({
   const [title, setTitle] = useState(draft.title ?? '')
   const [sealError, setSealError] = useState('')
   const [sealing, setSealing] = useState(false)
+  const [retrying, setRetrying] = useState(false)
+  const [copyResult, setCopyResult] = useState<'idle' | 'success' | 'error'>('idle')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const saveErrorRef = useRef<HTMLDivElement>(null)
   const today = useLocalToday()
   const prompts = useMemo(() => [
     t('editor.prompt1'),
@@ -81,6 +90,34 @@ export function EditorScreen({
   const date = useMemo(() => formatDate(today), [formatDate, today])
   const dateTime = toLocalDateString(today)
   const railToggleLabel = railCollapsed ? t('editor.expandSidebar') : t('editor.collapseSidebar')
+
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current
+    if (!textarea || draft.mode !== 'typed') return
+    let observedWidth = -1
+    const resizeToContent = () => {
+      observedWidth = textarea.getBoundingClientRect().width
+      textarea.style.height = 'auto'
+      textarea.style.height = `${Math.max(textarea.scrollHeight, textarea.clientHeight)}px`
+    }
+    resizeToContent()
+
+    const onWindowResize = () => resizeToContent()
+    window.addEventListener('resize', onWindowResize)
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(([entry]) => {
+      if (Math.abs(entry.contentRect.width - observedWidth) < 0.5) return
+      resizeToContent()
+    })
+    observer?.observe(textarea)
+    return () => {
+      window.removeEventListener('resize', onWindowResize)
+      observer?.disconnect()
+    }
+  }, [draft.body, draft.mode])
+
+  useEffect(() => {
+    setCopyResult('idle')
+  }, [draft.body])
 
   const insertPrompt = (prompt: string) => {
     const textarea = textareaRef.current
@@ -108,6 +145,11 @@ export function EditorScreen({
   }
 
   const requestSeal = () => {
+    if (saveStatus === 'error') {
+      setSealError(t('editor.saveError'))
+      saveErrorRef.current?.focus()
+      return
+    }
     if (!hasContent) {
       setSealError(t('editor.emptyError'))
       if (draft.mode === 'typed') textareaRef.current?.focus()
@@ -165,6 +207,7 @@ export function EditorScreen({
               <h3>{t('editor.promptHeading')}</h3>
               {promptList}
             </div>
+            <button className="quiet-link editor-support-link editor-support-link--rail" type="button" onClick={onHelp}>{t('home.support')}</button>
           </div>
         </aside>
 
@@ -246,9 +289,26 @@ export function EditorScreen({
           </div>
 
           {saveStatus === 'error' ? (
-            <p className="editor-alert" role="alert">{t('editor.saveError')}</p>
+            <div className="editor-save-recovery" role="region" aria-labelledby="editor-save-recovery-title" ref={saveErrorRef} tabIndex={-1}>
+              <p id="editor-save-recovery-title" role="alert">{t('editor.saveError')}</p>
+              {draft.mode === 'typed' && draft.body.length > 0 ? <p className="editor-save-recovery__privacy">{t('editor.copyPrivacy')}</p> : null}
+              <div className="editor-save-recovery__actions">
+                <button className="button button--small button--secondary" type="button" disabled={retrying} onClick={async () => {
+                  setRetrying(true)
+                  try { await onRetrySave() } catch { /* The recovery panel stays visible. */ } finally { setRetrying(false) }
+                }}>{t('editor.retrySave')}</button>
+                {draft.mode === 'typed' && draft.body.length > 0 ? <button className="quiet-link" type="button" onClick={async () => {
+                  const copied = await onCopyDraft()
+                  setCopyResult(copied ? 'success' : 'error')
+                }}>{t('editor.copyDraft')}</button> : null}
+              </div>
+              {copyResult !== 'idle' ? <p className={`editor-copy-result editor-copy-result--${copyResult}`} role={copyResult === 'error' ? 'alert' : 'status'}>
+                {copyResult === 'success' ? t('editor.copySuccess') : t('editor.copyError')}
+              </p> : null}
+            </div>
           ) : null}
           {sealError ? <p className="editor-alert" role="alert">{sealError}</p> : null}
+          <button className="quiet-link editor-support-link editor-support-link--mobile" type="button" onClick={onHelp}>{t('home.support')}</button>
 
           <div className="editor-actions">
             <button className="button button--secondary" type="button" onClick={onBack}>{t('editor.putAside')}</button>

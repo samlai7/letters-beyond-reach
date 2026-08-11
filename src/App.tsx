@@ -16,6 +16,7 @@ import {
   cancelInterruptedRestore,
   getVaultStatus,
   hasLetterContent,
+  inspectBackup,
   MAX_BACKUP_BYTES,
   openVault,
   recoverVaultFromBackup,
@@ -29,6 +30,15 @@ import {
 type Screen = 'home' | 'editor' | 'mailbox' | 'reader' | 'settings' | 'completion'
 type BootState = 'loading' | 'locked' | 'ready' | 'unsupported' | 'storage' | 'corrupt' | 'restore'
 type RecipientPurpose = 'write' | 'switch' | 'mailbox' | null
+type WriteIntent = 'continue' | 'new' | 'switch'
+type SettingsOrigin = 'home' | 'editor' | 'mailbox' | 'reader'
+
+interface DraftConflictState {
+  currentRecipientId: string
+  currentName: string
+  targetRecipientId: string
+  targetName: string
+}
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -36,7 +46,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const SCREEN_VALUES = new Set<Screen>(['home', 'editor', 'mailbox', 'reader', 'settings', 'completion'])
-const BACKUP_NUDGE_KEY = 'jiyuan:backup-nudge-dismissed'
+const LAST_BACKUP_AT_KEY = 'jiyuan:lastBackupAt'
 const EDITOR_RAIL_KEY = 'jiyuan:editorRail'
 const LETTERFACE_KEY = 'jiyuan:letterface'
 const SOUND_KEY = 'jiyuan:sound'
@@ -55,6 +65,15 @@ function writeLocalPreference(key: string, value: string) {
     window.localStorage.setItem(key, value)
   } catch {
     // Display preferences are optional; letter content never uses localStorage.
+  }
+}
+
+function readLocalTimestamp(key: string): string | null {
+  try {
+    const value = window.localStorage.getItem(key)
+    return value && Number.isFinite(Date.parse(value)) ? value : null
+  } catch {
+    return null
   }
 }
 
@@ -113,12 +132,17 @@ export default function App() {
   const [editorRailCollapsed, setEditorRailCollapsed] = useState(() => readLocalPreference(EDITOR_RAIL_KEY, ['expanded', 'collapsed'] as const, 'expanded') === 'collapsed')
   const [letterface, setLetterface] = useState<Letterface>(() => readLocalPreference(LETTERFACE_KEY, ['hand', 'clear'] as const, 'clear'))
   const [soundEnabled, setSoundEnabled] = useState(() => readLocalPreference(SOUND_KEY, ['on', 'off'] as const, 'off') === 'on')
-  const [backupNudgeDismissed, setBackupNudgeDismissed] = useState(() => readLocalPreference(BACKUP_NUDGE_KEY, ['yes', 'no'] as const, 'no') === 'yes')
+  const [backupNudgeDismissed, setBackupNudgeDismissed] = useState(false)
+  const [lastBackupAt, setLastBackupAt] = useState(() => readLocalTimestamp(LAST_BACKUP_AT_KEY))
   const [storagePersistent, setStoragePersistent] = useState<boolean | null>(null)
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [settingsIntent, setSettingsIntent] = useState<'backup' | null>(null)
   const [otherTabOpen, setOtherTabOpen] = useState(false)
   const [sessionTick, setSessionTick] = useState(0)
+  const [draftConflict, setDraftConflict] = useState<DraftConflictState | null>(null)
+  const [draftConflictConfirmOpen, setDraftConflictConfirmOpen] = useState(false)
+  const [draftConflictBusy, setDraftConflictBusy] = useState(false)
+  const [draftConflictError, setDraftConflictError] = useState('')
 
   const sessionRef = useRef<VaultSession | null>(null)
   const draftRef = useRef<Letter | null>(null)
@@ -135,10 +159,26 @@ export default function App() {
   const initializeRef = useRef<(preserveRestoreState?: boolean) => Promise<void>>(async () => undefined)
   const restoreRetryTimerRef = useRef<number | null>(null)
   const restoreRetryCountRef = useRef(0)
+  const settingsOriginRef = useRef<SettingsOrigin>('home')
+  const settingsScrollRef = useRef(0)
+  const draftContinueButtonRef = useRef<HTMLButtonElement>(null)
+  const draftKeepButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setForgotResetPhrase('')
   }, [locale])
+
+  useEffect(() => {
+    try { window.localStorage.removeItem('jiyuan:backup-nudge-dismissed') } catch { /* Legacy display preference only. */ }
+  }, [])
+
+  useEffect(() => {
+    if (!draftConflict) return
+    window.requestAnimationFrame(() => {
+      if (draftConflictConfirmOpen) draftKeepButtonRef.current?.focus()
+      else draftContinueButtonRef.current?.focus()
+    })
+  }, [draftConflict, draftConflictConfirmOpen])
 
   const applyDraft = useCallback((value: Letter | null) => {
     draftRef.current = value
@@ -146,7 +186,7 @@ export default function App() {
     dirtyVersionRef.current = 0
     persistedVersionRef.current = 0
     setDraft(value)
-    setSaveStatus(value ? 'saved' : 'idle')
+    setSaveStatus(value && hasLetterContent(value) ? 'saved' : 'idle')
   }, [])
 
   const lockSessionImmediately = useCallback(() => {
@@ -166,6 +206,8 @@ export default function App() {
       setLetters([])
       applyDraft(null)
       setSelectedLetterId(null)
+      setDraftConflict(null)
+      setDraftConflictConfirmOpen(false)
       setScreen('home')
       setBootState('locked')
     })
@@ -288,12 +330,21 @@ export default function App() {
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
       const next = event.state?.screen
-      if (typeof next === 'string' && SCREEN_VALUES.has(next as Screen)) {
-        if (screen === 'editor') void flushDraft().catch(() => undefined)
-        setScreen(next as Screen)
-      } else {
-        setScreen('home')
-      }
+      const target = typeof next === 'string' && SCREEN_VALUES.has(next as Screen)
+        ? next as Screen
+        : 'home'
+      void (async () => {
+        if (screen === 'editor') {
+          try {
+            await flushDraft()
+          } catch {
+            window.history.pushState({ screen: 'editor' }, '', window.location.pathname)
+            setScreen('editor')
+            return
+          }
+        }
+        setScreen(target)
+      })()
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -308,6 +359,24 @@ export default function App() {
     window.history[method]({ screen: next }, '', window.location.pathname)
     setScreen(next)
   }, [])
+
+  const openSettings = useCallback((origin: SettingsOrigin, intent: 'backup' | null = null) => {
+    settingsOriginRef.current = origin
+    settingsScrollRef.current = origin === 'editor' ? window.scrollY : 0
+    setSettingsIntent(intent)
+    navigate('settings')
+  }, [navigate])
+
+  const returnFromSettings = useCallback(() => {
+    let target: SettingsOrigin = settingsOriginRef.current
+    if (target === 'editor' && !draftRef.current) target = 'home'
+    if (target === 'reader' && !selectedLetterId) target = 'mailbox'
+    setSettingsIntent(null)
+    navigate(target, true)
+    if (target === 'editor') {
+      window.requestAnimationFrame(() => window.scrollTo({ top: settingsScrollRef.current, behavior: 'instant' }))
+    }
+  }, [navigate, selectedLetterId])
 
   const clearSaveTimers = () => {
     if (debounceTimerRef.current !== null) window.clearTimeout(debounceTimerRef.current)
@@ -364,7 +433,7 @@ export default function App() {
     }
   }, [persistLatest])
 
-  const handleDraftChange = useCallback((patch: Partial<Pick<Letter, 'body' | 'strokes' | 'mode' | 'recipientId' | 'canvasAspect'>>) => {
+  const handleDraftChange = useCallback((patch: Partial<Pick<Letter, 'body' | 'strokes' | 'mode' | 'canvasAspect'>>) => {
     const current = draftRef.current
     if (!current) return
     const next: Letter = { ...current, ...patch, updatedAt: new Date().toISOString() }
@@ -380,6 +449,20 @@ export default function App() {
     if (savePromiseRef.current) await savePromiseRef.current
     if (dirtyVersionRef.current > persistedVersionRef.current) await persistLatest()
   }, [persistLatest])
+
+  useEffect(() => {
+    if (bootState !== 'ready' || screen !== 'editor') return
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (
+        saveStatus !== 'error' &&
+        dirtyVersionRef.current <= persistedVersionRef.current
+      ) return
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [bootState, saveStatus, screen])
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -420,6 +503,8 @@ export default function App() {
         setLetters([])
         applyDraft(null)
         setSelectedLetterId(null)
+        setDraftConflict(null)
+        setDraftConflictConfirmOpen(false)
         setOtherTabOpen(false)
         setScreen('home')
         window.history.replaceState({ screen: 'home' }, '', window.location.pathname)
@@ -464,41 +549,76 @@ export default function App() {
     }
   }, [])
 
-  const beginWrite = useCallback(async (recipientId?: string) => {
+  const openDraftForTarget = useCallback(async (
+    targetRecipientId: string,
+    targetName: string,
+    intent: WriteIntent,
+  ) => {
     const session = sessionRef.current
     if (!session) return
-    if (recipients.length === 0) {
-      setRecipientPurpose('write')
-      setRecipientDialogOpen(true)
-      return
-    }
-
     const currentDraft = draftRef.current
     if (currentDraft) {
-      if (recipientId && recipientId !== currentDraft.recipientId && !hasLetterContent(currentDraft)) {
-        handleDraftChange({ recipientId })
-        setSelectedRecipientId(recipientId)
-      } else {
+      const isEmpty = !hasLetterContent(currentDraft) && !currentDraft.title?.trim()
+      const sameRecipient = currentDraft.recipientId === targetRecipientId
+      if (sameRecipient && (intent !== 'new' || isEmpty)) {
         setSelectedRecipientId(currentDraft.recipientId)
+        navigate('editor')
+        return
       }
-      navigate('editor')
+      if (isEmpty) {
+        await flushDraft()
+        const expectedRevision = storedRevisionRef.current
+        if (expectedRevision === null) throw new Error('Draft has not been saved')
+        const reassigned = sameRecipient
+          ? draftRef.current
+          : await session.reassignEmptyDraft(targetRecipientId, expectedRevision)
+        if (!reassigned) throw new Error('Draft unavailable')
+        applyDraft(reassigned)
+        setSelectedRecipientId(targetRecipientId)
+        navigate('editor')
+        return
+      }
+
+      const currentName = recipients.find((item) => item.id === currentDraft.recipientId)?.displayName ?? ''
+      setDraftConflict({
+        currentRecipientId: currentDraft.recipientId,
+        currentName,
+        targetRecipientId,
+        targetName,
+      })
+      setDraftConflictConfirmOpen(false)
+      setDraftConflictError('')
       return
     }
 
-    const targetId = recipientId && recipients.some((item) => item.id === recipientId)
-      ? recipientId
-      : selectedRecipientId ?? recipients[0].id
     const saved = await session.saveDraft({
-      recipientId: targetId,
+      recipientId: targetRecipientId,
       mode: 'typed',
       body: '',
       strokes: [],
       canvasAspect: 1,
     }, null)
     applyDraft(saved)
-    setSelectedRecipientId(targetId)
+    setSelectedRecipientId(targetRecipientId)
     navigate('editor')
-  }, [applyDraft, handleDraftChange, navigate, recipients, selectedRecipientId])
+  }, [applyDraft, flushDraft, navigate, recipients])
+
+  const beginWrite = useCallback(async (recipientId?: string, intent: WriteIntent = 'continue') => {
+    if (!sessionRef.current) return
+    if (recipients.length === 0) {
+      setRecipientPurpose('write')
+      setRecipientDialogOpen(true)
+      return
+    }
+    const currentDraft = draftRef.current
+    const target = recipientId
+      ? recipients.find((item) => item.id === recipientId)
+      : intent === 'continue' && currentDraft
+        ? recipients.find((item) => item.id === currentDraft.recipientId)
+        : recipients.find((item) => item.id === selectedRecipientId) ?? recipients[0]
+    if (!target) return
+    await openDraftForTarget(target.id, target.displayName, intent)
+  }, [openDraftForTarget, recipients, selectedRecipientId])
 
   const requestRecipient = (purpose: RecipientPurpose) => {
     setRecipientPurpose(purpose)
@@ -511,19 +631,8 @@ export default function App() {
     const recipient = await session.createRecipient(displayName)
     setRecipients((current) => [...current, recipient])
     setSelectedRecipientId(recipient.id)
-    if (recipientPurpose === 'switch' && draftRef.current) {
-      handleDraftChange({ recipientId: recipient.id })
-    } else if (recipientPurpose === 'write') {
-      const saved = await session.saveDraft({
-        recipientId: recipient.id,
-        mode: 'typed',
-        body: '',
-        strokes: [],
-        canvasAspect: 1,
-      }, null)
-      applyDraft(saved)
-      navigate('editor')
-    }
+    if (recipientPurpose === 'switch') await openDraftForTarget(recipient.id, recipient.displayName, 'switch')
+    else if (recipientPurpose === 'write') await openDraftForTarget(recipient.id, recipient.displayName, 'new')
     setRecipientPurpose(null)
   }
 
@@ -535,11 +644,51 @@ export default function App() {
     if (revision === null) throw new Error('Draft has not been saved')
     const sealed = await session.sealDraft(revision, title)
     setLetters((current) => [sealed, ...current])
+    setBackupNudgeDismissed(false)
     applyDraft(null)
     setSelectedLetterId(sealed.id)
     setSelectedRecipientId(sealed.recipientId)
     if (soundEnabled) playQuietPaperSound()
     navigate('completion', true)
+  }
+
+  const closeDraftConflict = () => {
+    if (draftConflictBusy) return
+    setDraftConflict(null)
+    setDraftConflictConfirmOpen(false)
+    setDraftConflictError('')
+  }
+
+  const continueCurrentDraft = () => {
+    if (!draftConflict) return
+    setSelectedRecipientId(draftConflict.currentRecipientId)
+    closeDraftConflict()
+    navigate('editor')
+  }
+
+  const replaceCurrentDraft = async () => {
+    const session = sessionRef.current
+    if (!session || !draftConflict) return
+    setDraftConflictBusy(true)
+    setDraftConflictError('')
+    try {
+      await flushDraft()
+      const expectedRevision = storedRevisionRef.current
+      if (expectedRevision === null) throw new Error('Draft has not been saved')
+      const replacement = await session.replaceDraftWithEmpty(
+        draftConflict.targetRecipientId,
+        expectedRevision,
+      )
+      applyDraft(replacement)
+      setSelectedRecipientId(replacement.recipientId)
+      setDraftConflict(null)
+      setDraftConflictConfirmOpen(false)
+      navigate('editor')
+    } catch {
+      setDraftConflictError(t('draftConflict.error'))
+    } finally {
+      setDraftConflictBusy(false)
+    }
   }
 
   const reopenAuthoritativeVault = async () => {
@@ -566,6 +715,11 @@ export default function App() {
     setLockEnabled(false)
     setSelectedRecipientId(null)
     setSelectedLetterId(null)
+    setDraftConflict(null)
+    setDraftConflictConfirmOpen(false)
+    setLastBackupAt(null)
+    setBackupNudgeDismissed(false)
+    try { window.localStorage.removeItem(LAST_BACKUP_AT_KEY) } catch { /* Optional preference cleanup. */ }
     setForgotResetOpen(false)
     setForgotResetPhrase('')
     setOtherTabOpen(false)
@@ -623,6 +777,19 @@ export default function App() {
     [letters, selectedLetterId],
   )
 
+  const latestSealedAt = useMemo(
+    () => letters.reduce<string | null>((latest, letter) => {
+      const value = letter.sealedAt ?? letter.updatedAt
+      return latest === null || value > latest ? value : latest
+    }, null),
+    [letters],
+  )
+  const showBackupNotice = Boolean(
+    latestSealedAt &&
+    !backupNudgeDismissed &&
+    (!lastBackupAt || latestSealedAt > lastBackupAt),
+  )
+
   if (bootState === 'loading') return <SystemScreen />
   if (bootState === 'unsupported') return <SystemScreen kind="unsupported" />
   if (bootState === 'storage') return <SystemScreen kind="storage" onRetry={() => void initialize()} />
@@ -651,6 +818,10 @@ export default function App() {
         setBootState('storage')
         return
       }
+      const timestamp = new Date().toISOString()
+      setLastBackupAt(timestamp)
+      setBackupNudgeDismissed(false)
+      writeLocalPreference(LAST_BACKUP_AT_KEY, timestamp)
       setLockEnabled(false)
       setBootState('ready')
       setSessionTick((value) => value + 1)
@@ -729,17 +900,29 @@ export default function App() {
         letterface={letterface}
         railCollapsed={editorRailCollapsed}
         onBack={() => void flushDraft().then(() => navigate('home')).catch(() => undefined)}
-        onSettings={() => void flushDraft().then(() => navigate('settings')).catch(() => undefined)}
+        onSettings={() => void flushDraft().then(() => openSettings('editor')).catch(() => undefined)}
+        onHelp={() => setSupportOpen(true)}
         onAddRecipient={() => requestRecipient('switch')}
         onRailCollapsedChange={(collapsed) => {
           setEditorRailCollapsed(collapsed)
           writeLocalPreference(EDITOR_RAIL_KEY, collapsed ? 'collapsed' : 'expanded')
         }}
         onRecipientChange={(recipientId) => {
-          setSelectedRecipientId(recipientId)
-          handleDraftChange({ recipientId })
+          const target = recipients.find((item) => item.id === recipientId)
+          if (target) void openDraftForTarget(target.id, target.displayName, 'switch')
         }}
         onDraftChange={handleDraftChange}
+        onRetrySave={persistLatest}
+        onCopyDraft={async () => {
+          const body = draftRef.current?.body ?? ''
+          if (!body || !navigator.clipboard?.writeText) return false
+          try {
+            await navigator.clipboard.writeText(body)
+            return true
+          } catch {
+            return false
+          }
+        }}
         onSeal={handleSeal}
       />
     )
@@ -749,15 +932,15 @@ export default function App() {
         recipients={recipients}
         recipient={activeRecipient}
         letters={letters}
-        showBackupNotice={!backupNudgeDismissed && letters.length > 0}
+        showBackupNotice={showBackupNotice}
         onBack={() => navigate('home')}
-        onSettings={() => navigate('settings')}
-        onWrite={(recipientId) => void beginWrite(recipientId)}
+        onSettings={() => openSettings('mailbox')}
+        onWrite={(recipientId) => void beginWrite(recipientId, 'new')}
         onAddRecipient={() => requestRecipient('mailbox')}
         onRecipientChange={setSelectedRecipientId}
         onOpenLetter={(letterId) => { setSelectedLetterId(letterId); navigate('reader') }}
-        onBackup={() => { setSettingsIntent('backup'); navigate('settings') }}
-        onDismissBackup={() => { setBackupNudgeDismissed(true); writeLocalPreference(BACKUP_NUDGE_KEY, 'yes') }}
+        onBackup={() => openSettings('mailbox', 'backup')}
+        onDismissBackup={() => setBackupNudgeDismissed(true)}
       />
     )
   } else if (screen === 'reader' && activeLetter) {
@@ -769,7 +952,8 @@ export default function App() {
         letterface={letterface}
         onBack={() => navigate('mailbox')}
         onHome={() => navigate('home')}
-        onPostscript={() => void beginWrite(activeLetter.recipientId)}
+        onSettings={() => openSettings('reader')}
+        onPostscript={() => void beginWrite(activeLetter.recipientId, 'new')}
         onDelete={async () => {
           const session = sessionRef.current
           if (!session) return
@@ -789,7 +973,12 @@ export default function App() {
         letterface={letterface}
         storagePersistent={storagePersistent}
         canInstall={Boolean(installPrompt)}
-        onBack={() => { setSettingsIntent(null); navigate('home') }}
+        currentMailboxSummary={{
+          recipients: recipients.length,
+          sealedLetters: letters.filter((letter) => letter.state === 'sealed').length,
+          hasDraft: Boolean(draft),
+        }}
+        onBack={returnFromSettings}
         onEnableLock={async (passphrase) => {
           await sessionRef.current?.enablePassphrase(passphrase)
           setLockEnabled(true)
@@ -813,7 +1002,15 @@ export default function App() {
         onExportBackup={async (password) => {
           const serialized = await sessionRef.current?.exportBackup(password)
           if (!serialized) throw new Error('Vault unavailable')
+          const timestamp = new Date().toISOString()
+          setLastBackupAt(timestamp)
+          setBackupNudgeDismissed(false)
+          writeLocalPreference(LAST_BACKUP_AT_KEY, timestamp)
           return new Blob([serialized], { type: 'application/json' })
+        }}
+        onInspectBackup={async (file, password) => {
+          if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large')
+          return inspectBackup(await file.text(), password)
         }}
         onImportBackup={async (file, password) => {
           if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large')
@@ -825,6 +1022,10 @@ export default function App() {
               notifyOtherTabs(phase === 'reserved' ? 'restore-start' : 'invalidate')
             },
           })
+          const timestamp = new Date().toISOString()
+          setLastBackupAt(timestamp)
+          setBackupNudgeDismissed(false)
+          writeLocalPreference(LAST_BACKUP_AT_KEY, timestamp)
           try {
             if (sessionRef.current !== session || session.locked) {
               await reopenAuthoritativeVault()
@@ -859,9 +1060,11 @@ export default function App() {
   } else {
     content = (
       <HomeScreen
-        onWrite={() => void beginWrite()}
+        hasDraft={Boolean(draft && hasLetterContent(draft))}
+        onWrite={() => void beginWrite(undefined, 'continue')}
+        onStartAnother={() => void beginWrite(undefined, 'new')}
         onMailbox={() => navigate('mailbox')}
-        onSettings={() => navigate('settings')}
+        onSettings={() => openSettings('home')}
         onHelp={() => setSupportOpen(true)}
       />
     )
@@ -877,6 +1080,48 @@ export default function App() {
         onCreate={handleRecipientCreated}
         submitLabel={recipientPurpose === 'mailbox' ? t('recipient.save') : recipientPurpose === 'switch' ? t('recipient.writeToThis') : t('recipient.start')}
       />
+      <Modal
+        open={Boolean(draftConflict && !draftConflictConfirmOpen)}
+        onClose={closeDraftConflict}
+        title={t('draftConflict.title')}
+      >
+        {draftConflict ? <>
+          <p className="modal-copy">{t('draftConflict.copy', { current: draftConflict.currentName })}</p>
+          <div className="draft-conflict-actions">
+            <button className="button button--secondary" type="button" onClick={closeDraftConflict}>{t('draftConflict.cancel')}</button>
+            <button className="quiet-link quiet-link--danger" type="button" onClick={() => setDraftConflictConfirmOpen(true)}>
+              {t('draftConflict.discard', { target: draftConflict.targetName })}
+            </button>
+            <button ref={draftContinueButtonRef} className="button button--primary" type="button" onClick={continueCurrentDraft}>
+              {t('draftConflict.continue', { current: draftConflict.currentName })}
+            </button>
+          </div>
+        </> : null}
+      </Modal>
+      <Modal
+        open={Boolean(draftConflict && draftConflictConfirmOpen)}
+        onClose={closeDraftConflict}
+        title={t('draftConflict.confirmTitle')}
+        preventBackdropClose
+        preventClose={draftConflictBusy}
+      >
+        {draftConflict ? <>
+          <div className="seal-copy">
+            <p>{t('draftConflict.confirmCopy', { current: draftConflict.currentName, target: draftConflict.targetName })}</p>
+            <p>{t('draftConflict.confirmWarning')}</p>
+          </div>
+          {draftConflictError ? <p className="form-error" role="alert">{draftConflictError}</p> : null}
+          <div className="modal-actions">
+            <button ref={draftKeepButtonRef} className="button button--secondary" type="button" disabled={draftConflictBusy} onClick={() => {
+              setDraftConflictConfirmOpen(false)
+              setDraftConflictError('')
+            }}>{t('draftConflict.keep')}</button>
+            <button className="button button--danger" type="button" disabled={draftConflictBusy} onClick={() => void replaceCurrentDraft()}>
+              {draftConflictBusy ? t('draftConflict.working') : t('draftConflict.confirmAction')}
+            </button>
+          </div>
+        </> : null}
+      </Modal>
       <SupportDialog open={supportOpen} onClose={() => setSupportOpen(false)} />
     </>
   )

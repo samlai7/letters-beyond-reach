@@ -40,7 +40,7 @@ The app does not use URL routes for individual letters. It keeps the current scr
 | `keys` | device-mode wrapping key | a non-extractable Web Crypto `CryptoKey` |
 | `records` | recipients, the sole draft, and sealed letters | storage key, kind, revision, authenticated cipher envelope |
 
-A sealed letter has no update API. Sealing moves the sole draft to a sealed record in one IndexedDB transaction and rechecks that its recipient still exists. Permanent deletion is the only supported mutation to a sealed letter. Draft writes recheck their recipient in the write transaction. Recipient deletion decrypts one consistent record snapshot to inspect references, then deletes only if that complete key/revision snapshot is still current.
+A sealed letter has no update API. Sealing moves the sole draft to a sealed record in one IndexedDB transaction and rechecks that its recipient still exists. Permanent deletion is the only supported mutation to a sealed letter. Ordinary draft writes cannot change an existing draft's recipient. Empty-draft reassignment and the separately confirmed discard-and-replace operation are explicit compare-and-swap transactions that recheck the target recipient, draft revision, and vault generation together. Recipient deletion decrypts one consistent record snapshot to inspect references, then deletes only if that complete key/revision snapshot is still current.
 
 Record writes use revisions and compare-and-swap checks. Every write transaction also checks the session's expected vault `generation`. Key-mode changes, successful full imports, and replacement-vault recovery rotate that generation, so a session from the previous generation cannot write afterward. A full import first reserves a restore-only generation and requests that peer tabs lock; ordinary sessions cannot open that marker. It then commits the replacement under a fresh normal generation. A caught preparation/commit failure rolls the reservation forward without changing records. If the page itself disappears mid-restore, the UI eventually offers a compare-and-swap cancellation that removes only the reservation and reopens the untouched original records; backup replacement and confirmed reset remain available. Legacy configuration records without `generation` temporarily use `wrappedDek` as their generation value until the next generation-changing mutation.
 
@@ -83,7 +83,7 @@ Enabling or changing a passphrase rewraps the existing data-encryption key; it d
 
 ### Backups
 
-Export decrypts and validates current records inside the open vault, constructs a versioned payload, and encrypts it with a separately derived backup key. Normal import parses, authenticates, decrypts and validates first; it then reserves a restore generation, re-encrypts the records, and performs one atomic replacement transaction under a fresh generation. See [BACKUP_FORMAT.md](BACKUP_FORMAT.md).
+Export decrypts and validates current records inside the open vault, constructs a versioned payload, and encrypts it with a separately derived backup key. Backup inspection parses, authenticates and validates the external file without opening or mutating the current vault, then exposes only counts, draft presence and export time. Normal import repeats authentication and validation; it then reserves a restore generation, re-encrypts the records, and performs one atomic replacement transaction under a fresh generation. See [BACKUP_FORMAT.md](BACKUP_FORMAT.md).
 
 ## Cross-tab coordination
 

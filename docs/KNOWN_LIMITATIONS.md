@@ -1,10 +1,10 @@
-# Known limitations — 0.1 release candidate
+# Known limitations — 0.2.0
 
 This document records boundaries that should be visible before anyone relies on the application. It is not a vulnerability list and does not replace [SECURITY.md](../.github/SECURITY.md).
 
 ## Security review status
 
-- The 0.1 release candidate has **not received an independent security audit**.
+- Version 0.2.0 has **not received an independent security audit**.
 - Open source review and automated tests improve transparency but do not prove that the application is secure.
 - The official hosted build, if one exists, is only as trustworthy as its deployment pipeline, origin, service worker, and future updates.
 
@@ -13,8 +13,14 @@ This document records boundaries that should be visible before anyone relies on 
 - Letters live in one browser profile. There is no account, cloud sync, or server-side recovery.
 - Browser-data clearing, private-browsing behavior, storage eviction, profile corruption, device loss, and some browser migrations can erase the mailbox.
 - Autosave reduces loss risk but a browser or operating system may terminate a page before its final asynchronous write completes.
+- While an editor change is still unsaved or a save has failed, v0.2 asks supporting browsers to confirm a refresh or tab close. Browsers control that generic prompt and may suppress it; crashes, forced termination, and mobile lifecycle eviction can still lose changes that never reached the confirmed “saved” state.
 - In private-lock mode, moving the page to the background drops the in-memory key immediately. Edits that had not reached the confirmed “saved” state can therefore be lost; privacy takes priority over waiting on a lifecycle promise that the browser may freeze.
 - Encrypted backups are the recovery mechanism. A forgotten private passphrase or backup password cannot be recovered by the application.
+
+## Draft model
+
+- Version 0.2 supports exactly one unfinished draft across the whole mailbox. Starting a letter to another recipient while a non-empty draft exists requires either continuing the existing draft or separately confirming its permanent deletion.
+- Multiple simultaneous drafts and an explicit relationship between a sealed letter and a later follow-up letter require a future storage and backup-format migration; v0.2 does not imply such a relationship.
 
 ## Default device mode
 

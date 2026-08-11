@@ -30,7 +30,7 @@ describe('interrupted restore screen', () => {
     )
 
     expect(screen.getByRole('heading', { name: 'A mailbox restore did not finish' })).toBeVisible()
-    expect(screen.getByText(/original mailbox is still on this device/i)).toBeVisible()
+    expect(screen.getByText(/original mailbox is still in this browser/i)).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Cancel restore and reopen original' }))
     await waitFor(() => expect(cancelRestore).toHaveBeenCalledTimes(1))
   })

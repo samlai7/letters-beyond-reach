@@ -17,7 +17,7 @@ _Every product screenshot was created in an isolated browser with fictional name
 - **Only letter-writing.** No feed, likes, streaks, or public memorial pages.
 - **Real handwriting when you want it.** Type, or use a pen, mouse, or finger. One letter can contain both typed and handwritten pages.
 - **Sealing has meaning.** A sealed letter cannot be edited, but it can still be reread, printed, or permanently deleted.
-- **The content remains yours.** Names, text, and strokes are encrypted in the browser before being stored on the current device. The application source contains no letter-upload API.
+- **The content remains yours.** Names, text, and strokes are encrypted before being stored in the current browser profile. The application source contains no letter-upload API.
 - **No illusion that the recipient “received” it.** The product simulates no replies and makes no therapeutic or energy claims.
 
 ## From the first line to a sealed letter
@@ -48,15 +48,18 @@ After sealing, the letter enters the local mailbox. It is immutable but remains 
   </tr>
 </table>
 
-## What v0.1 can do
+## What v0.2 can do
 
 - Type, handwrite, or keep both forms in one letter.
 - Collapse the writing rail on desktop and use a purpose-built responsive layout on mobile.
-- Seal, reread, write a postscript letter, or permanently delete.
+- Pause and resume the one unfinished draft without exposing its recipient or text on the home screen.
+- Start a letter to someone else without silently readdressing existing words; discarding an unfinished letter requires a separate confirmation.
+- Retry a failed save or copy typed text to the system clipboard before leaving; long typed letters grow with the page instead of scrolling inside a box.
+- Seal, reread, write another letter, or permanently delete.
 - Print on A4 paper or save as PDF, with searchable text and vector handwriting.
 - Use Simplified Chinese, Traditional Chinese, or English; language selection lives on the home screen.
 - Install as a PWA and reopen the application shell offline after its first load.
-- Export a password-protected encrypted backup and restore it in another browser.
+- Export a password-protected encrypted backup and inspect a backup summary before explicitly replacing the current mailbox.
 
 ## Where are the letters stored?
 
@@ -98,9 +101,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run verify` covers type checking, 39 unit, UI, database, and encrypted-vault integration tests, a production build, CSP/PWA artifact checks, the public-source boundary, and dependency licences. See [testing](docs/TESTING.md) for the full matrix.
+`npm run verify` covers type checking, 53 unit, UI, database, and encrypted-vault integration tests, a production build, CSP/PWA artifact checks, the public-source boundary, and dependency licences. See [testing](docs/TESTING.md) for the full matrix.
 
-v0.1 supports a dedicated origin at the root path `/`; default GitHub Pages project subpaths are not supported. Production requires HTTPS, a dedicated origin, and host-level security headers. The repository includes an auditable `vercel.json`; follow the [deployment guide](docs/DEPLOYMENT.md) and [release checklist](docs/RELEASE_CHECKLIST.md) before publishing a hosted build.
+v0.2 supports a dedicated origin at the root path `/`; default GitHub Pages project subpaths are not supported. Production requires HTTPS, a dedicated origin, and host-level security headers. The repository includes an auditable `vercel.json`; follow the [deployment guide](docs/DEPLOYMENT.md) and [release checklist](docs/RELEASE_CHECKLIST.md) before publishing a hosted build.
 
 ## Open source and contributing
 

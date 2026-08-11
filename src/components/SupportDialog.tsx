@@ -17,7 +17,7 @@ export function SupportDialog({ open, onClose }: SupportDialogProps) {
         <p>{t('support.boundary')}</p>
       </div>
       <div className="modal-actions">
-        <button className="button button--primary" type="button" onClick={onClose}>{t('common.understood')}</button>
+        <button className="button button--primary" type="button" onClick={onClose}>{t('common.close')}</button>
       </div>
     </Modal>
   )

@@ -9,7 +9,7 @@ This is a living engineering threat model for the current source tree. The proje
 The primary sensitive assets are:
 
 - recipient names and relationships implied by them;
-- typed letter text, titles, drafts, postscripts, and timestamps;
+- typed letter text, titles, drafts, follow-up letters, and timestamps;
 - handwriting paths, which may be personally identifying;
 - vault and backup passwords;
 - data-encryption and wrapping keys;

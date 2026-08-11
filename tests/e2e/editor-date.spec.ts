@@ -44,9 +44,9 @@ test('the draft date follows local midnight and freezes when the letter is seale
   await page.getByRole('button', { name: 'Seal this letter' }).click()
   const sealDialog = page.getByRole('dialog', { name: 'Seal this letter?' })
   await sealDialog.getByRole('textbox', { name: 'Give this letter a title' }).fill(syntheticTitle)
-  await sealDialog.getByRole('button', { name: 'Send into the distance' }).click()
+  await sealDialog.getByRole('button', { name: 'Seal and put away' }).click()
 
-  await expect(page.getByRole('heading', { level: 1, name: 'This letter is safely put away.' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'This letter is sealed and stored in your faraway mailbox.' })).toBeVisible()
   await page.getByRole('button', { name: 'Open the faraway mailbox' }).click()
   await page.getByRole('button', {
     name: new RegExp(`^Open letter: \\[Synthetic\\] Midnight boundary,`),

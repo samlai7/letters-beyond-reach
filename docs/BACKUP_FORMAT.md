@@ -93,6 +93,8 @@ These limits are parser and resource-safety boundaries, not promises that every 
 
 ## Restore semantics
 
+The v0.2 settings flow first authenticates and validates the selected file without reading or mutating the current vault. It shows only the backup export time, recipient count, sealed-letter count and draft presence next to an in-memory snapshot of the current mailbox counts. That preview does not lock or freeze either mailbox. Final confirmation repeats authentication and validation before the ordinary import below.
+
 For an ordinary import into an open vault, the implementation:
 
 1. checks file size and parses the outer object;

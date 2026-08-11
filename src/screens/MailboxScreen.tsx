@@ -89,20 +89,6 @@ export function MailboxScreen({
             </div>
           ) : null}
 
-          {showBackupNotice && letters.length > 0 ? (
-            <aside className="backup-notice" aria-label={t('mailbox.backupLabel')}>
-              <Icon name="download" />
-              <div>
-                <h2>{t('mailbox.backupTitle')}</h2>
-                <p>{t('mailbox.backupCopy')}</p>
-              </div>
-              <div className="backup-notice__actions">
-                <button className="button button--small button--primary" type="button" onClick={onBackup}>{t('mailbox.backupAction')}</button>
-                <button className="quiet-link" type="button" onClick={onDismissBackup}>{t('mailbox.backupLater')}</button>
-              </div>
-            </aside>
-          ) : null}
-
           {recipientLetters.length > 0 ? (
             <ol className="letter-list">
               {recipientLetters.map((letter) => (
@@ -132,6 +118,19 @@ export function MailboxScreen({
               </button>
             </div>
           )}
+          {showBackupNotice && letters.length > 0 ? (
+            <aside className="backup-notice" aria-label={t('mailbox.backupLabel')}>
+              <Icon name="download" />
+              <div>
+                <h2>{t('mailbox.backupTitle')}</h2>
+                <p>{t('mailbox.backupCopy')}</p>
+              </div>
+              <div className="backup-notice__actions">
+                <button className="button button--small button--primary" type="button" onClick={onBackup}>{t('mailbox.backupAction')}</button>
+                <button className="quiet-link" type="button" onClick={onDismissBackup}>{t('mailbox.backupLater')}</button>
+              </div>
+            </aside>
+          ) : null}
           <p className="mailbox-privacy"><Icon name="lock" />{t('mailbox.privacy')}</p>
         </section>
       </main>

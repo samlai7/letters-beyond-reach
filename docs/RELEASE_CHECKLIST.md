@@ -75,7 +75,7 @@ npm audit --registry=https://registry.npmjs.org --audit-level=high
 - [ ] Test simplified Chinese, traditional Chinese, and English, including first-screen language selection and localized manifest behavior.
 - [ ] Confirm no default recipient such as “妈妈”.
 - [ ] Test keyboard access, focus, dialogs, reduced motion, zoom/reflow, accessible names, and contrast.
-- [ ] Test typed, handwritten, and mixed letters through write, autosave, seal, read, postscript, delete, backup, and restore.
+- [ ] Test typed, handwritten, and mixed letters through write, autosave, pause/resume, draft-recipient conflict, seal, read, write-another, delete, backup inspection, and restore.
 - [ ] Check A4 printing/PDF output across claimed browsers and disclose that output is plaintext.
 
 ## 7. Production deployment

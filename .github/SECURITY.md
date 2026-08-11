@@ -4,12 +4,13 @@
 
 This project has **not undergone an independent security audit**. Its cryptographic design and implementation should be treated as reviewable engineering work, not as a certification or guarantee. See [the threat model](../docs/THREAT_MODEL.md), [cryptography notes](../docs/CRYPTOGRAPHY.md), and [known limitations](../docs/KNOWN_LIMITATIONS.md) before relying on it for sensitive material.
 
-There is no published stable release at this time. Security fixes are made on the development branch until a release is tagged. When releases exist, this table must be updated with the branches or versions receiving fixes.
+Security fixes are made on `main`. Tagged `0.2.x` releases, when present, receive fixes until this table is updated; older untagged development snapshots are not supported.
 
 | Version | Supported |
 | --- | --- |
-| Unreleased development branch | Yes |
-| Published tagged releases | None yet |
+| `main` | Yes |
+| Published `0.2.x` tags | Yes |
+| Older development snapshots | No |
 
 ## Reporting a vulnerability
 

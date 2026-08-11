@@ -3,10 +3,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { base64ToBytes, bytesToBase64 } from './crypto'
+import { readAllEncryptedRecords, readKeyMaterialSnapshot } from './db'
 import {
   cancelInterruptedRestore,
   getVaultStatus,
   hasLetterContent,
+  inspectBackup,
   openVault,
   recoverVaultFromBackup,
   resetVault,
@@ -35,6 +37,14 @@ async function createLetter(session: VaultSession) {
   }, null)
   const sealed = await session.sealDraft(draft.revision, 'Still with me')
   return { recipient, sealed }
+}
+
+async function readRawVaultSnapshot() {
+  const [{ config }, records] = await Promise.all([
+    readKeyMaterialSnapshot(),
+    readAllEncryptedRecords(),
+  ])
+  return { config, records }
 }
 
 function readRawEncryptedRecords(): Promise<unknown[]> {
@@ -126,6 +136,113 @@ describe('encrypted vault integration', () => {
       strokes: [],
       canvasAspect: 1,
     }, initial.revision)).rejects.toMatchObject({ code: 'CONFLICT' })
+  })
+
+  it('never lets ordinary draft saving change the bound recipient', async () => {
+    const session = await openVault()
+    const firstRecipient = await session.createRecipient('Aster')
+    const secondRecipient = await session.createRecipient('Birch')
+    const draft = await session.saveDraft({
+      recipientId: firstRecipient.id,
+      mode: 'typed',
+      body: 'This fictional sentence must stay addressed to Aster.',
+      strokes: [],
+      canvasAspect: 1,
+    }, null)
+
+    await expect(session.saveDraft({
+      id: draft.id,
+      recipientId: secondRecipient.id,
+      mode: draft.mode,
+      body: draft.body,
+      strokes: draft.strokes,
+      canvasAspect: draft.canvasAspect,
+    }, draft.revision)).rejects.toMatchObject({ code: 'CONSTRAINT_FAILED' })
+
+    await expect(session.reassignEmptyDraft(secondRecipient.id, draft.revision))
+      .rejects.toMatchObject({ code: 'CONSTRAINT_FAILED' })
+    expect(await session.getDraft()).toEqual(draft)
+  })
+
+  it('reassigns only an explicitly selected empty draft with strict revision checks', async () => {
+    const session = await openVault()
+    const firstRecipient = await session.createRecipient('Aster')
+    const secondRecipient = await session.createRecipient('Birch')
+    const empty = await session.saveDraft({
+      recipientId: firstRecipient.id,
+      mode: 'handwritten',
+      body: '   ',
+      strokes: [{ points: [] }],
+      canvasAspect: 1.4,
+    }, null)
+
+    await expect(session.saveDraft({
+      id: empty.id,
+      recipientId: secondRecipient.id,
+      mode: empty.mode,
+      body: empty.body,
+      strokes: empty.strokes,
+      canvasAspect: empty.canvasAspect,
+    }, empty.revision)).rejects.toMatchObject({ code: 'CONSTRAINT_FAILED' })
+
+    const moved = await session.reassignEmptyDraft(secondRecipient.id, empty.revision)
+    expect(moved).toMatchObject({
+      id: empty.id,
+      recipientId: secondRecipient.id,
+      revision: empty.revision + 1,
+      createdAt: empty.createdAt,
+      body: empty.body,
+      strokes: empty.strokes,
+      canvasAspect: empty.canvasAspect,
+    })
+    await expect(session.reassignEmptyDraft(firstRecipient.id, empty.revision))
+      .rejects.toMatchObject({ code: 'CONFLICT' })
+    expect(await session.getDraft()).toEqual(moved)
+  })
+
+  it('atomically replaces a confirmed draft with a new empty draft', async () => {
+    const session = await openVault()
+    const firstRecipient = await session.createRecipient('Aster')
+    const secondRecipient = await session.createRecipient('Birch')
+    const original = await session.saveDraft({
+      recipientId: firstRecipient.id,
+      mode: 'typed',
+      body: 'This synthetic draft will be explicitly discarded.',
+      strokes: [],
+      canvasAspect: 1,
+    }, null)
+
+    const replacement = await session.replaceDraftWithEmpty(secondRecipient.id, original.revision)
+    expect(replacement).toMatchObject({
+      recipientId: secondRecipient.id,
+      mode: 'typed',
+      body: '',
+      strokes: [],
+      canvasAspect: 1,
+      revision: original.revision + 1,
+      state: 'draft',
+    })
+    expect(replacement.id).not.toBe(original.id)
+    expect(replacement.createdAt >= original.createdAt).toBe(true)
+    expect(await session.getDraft()).toEqual(replacement)
+  })
+
+  it('keeps the original draft when confirmed replacement is stale or invalid', async () => {
+    const session = await openVault()
+    const recipient = await session.createRecipient('Aster')
+    const original = await session.saveDraft({
+      recipientId: recipient.id,
+      mode: 'typed',
+      body: 'This synthetic draft must remain intact.',
+      strokes: [],
+      canvasAspect: 1,
+    }, null)
+
+    await expect(session.replaceDraftWithEmpty(recipient.id, original.revision - 1))
+      .rejects.toMatchObject({ code: 'CONFLICT' })
+    await expect(session.replaceDraftWithEmpty('recipient-missing', original.revision))
+      .rejects.toMatchObject({ code: 'NOT_FOUND' })
+    expect(await session.getDraft()).toEqual(original)
   })
 
   it('rejects every write from sessions opened before a key change or reset', async () => {
@@ -285,6 +402,54 @@ describe('encrypted vault integration', () => {
       .rejects.toMatchObject({ code: 'CONFLICT' })
     expect(await source.getRecipient(existing.id)).toBeNull()
     expect((await source.getLetter(sealed.id))?.body).toBe(sealed.body)
+  })
+
+  it('inspects a version-one backup without changing the current vault', async () => {
+    const fixture = readFileSync(
+      resolve(process.cwd(), 'tests/fixtures/v1-synthetic.jiyuan'),
+      'utf8',
+    ).trim()
+    const session = await openVault()
+    const localRecipient = await session.createRecipient('Keep this local recipient')
+    const localDraft = await session.saveDraft({
+      recipientId: localRecipient.id,
+      mode: 'typed',
+      body: 'This local fictional draft must not be replaced by inspection.',
+      strokes: [],
+      canvasAspect: 1,
+    }, null)
+    const before = await readRawVaultSnapshot()
+
+    await expect(inspectBackup(fixture, 'synthetic-fixture-password-v1'))
+      .resolves.toMatchObject({
+        recipients: 1,
+        sealedLetters: 1,
+        hasDraft: false,
+        exportedAt: '2026-08-09T00:00:00.000Z',
+      })
+    expect(await readRawVaultSnapshot()).toEqual(before)
+    expect(await session.getDraft()).toEqual(localDraft)
+  })
+
+  it('leaves the current vault unchanged when backup inspection authentication fails', async () => {
+    const fixture = readFileSync(
+      resolve(process.cwd(), 'tests/fixtures/v1-synthetic.jiyuan'),
+      'utf8',
+    ).trim()
+    const session = await openVault()
+    const localRecipient = await session.createRecipient('Keep this local recipient')
+    await session.saveDraft({
+      recipientId: localRecipient.id,
+      mode: 'typed',
+      body: 'This local fictional draft must survive a wrong backup password.',
+      strokes: [],
+      canvasAspect: 1,
+    }, null)
+    const before = await readRawVaultSnapshot()
+
+    await expect(inspectBackup(fixture, 'incorrect backup password'))
+      .rejects.toMatchObject({ code: 'BACKUP_INVALID' })
+    expect(await readRawVaultSnapshot()).toEqual(before)
   })
 
   it('strictly validates encrypted backup metadata before key derivation', async () => {

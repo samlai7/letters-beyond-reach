@@ -42,7 +42,7 @@ test('a mixed typed and handwritten letter prints as paginated vector ink', asyn
   const sealDialog = page.getByRole('dialog', { name: 'Seal this letter?' })
   await expect(sealDialog.getByText('The typed letter and handwritten page will be kept together.')).toBeVisible()
   await sealDialog.getByRole('textbox', { name: 'Give this letter a title' }).fill(syntheticTitle)
-  await sealDialog.getByRole('button', { name: 'Send into the distance' }).click()
+  await sealDialog.getByRole('button', { name: 'Seal and put away' }).click()
 
   await page.getByRole('button', { name: 'Open the faraway mailbox' }).click()
   await page.getByRole('button', {

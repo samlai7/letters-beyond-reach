@@ -14,6 +14,7 @@ interface ReaderScreenProps {
   letterface: Letterface
   onBack: () => void
   onHome: () => void
+  onSettings: () => void
   onPostscript: () => void
   onDelete: () => Promise<void>
 }
@@ -24,6 +25,7 @@ export function ReaderScreen({
   letterface,
   onBack,
   onHome,
+  onSettings,
   onPostscript,
   onDelete,
 }: ReaderScreenProps) {
@@ -40,7 +42,7 @@ export function ReaderScreen({
     : 1
   return (
     <div className="page page--reader">
-      <AppHeader onBack={onBack} backLabel={t('reader.back')} privacyLabel={t('reader.sealedHere')} />
+      <AppHeader onBack={onBack} backLabel={t('reader.back')} privacyLabel={t('reader.sealedHere')} onSettings={onSettings} />
       <main className="reader-main">
         <header className="reader-heading">
           <p className="eyebrow">{t('reader.eyebrow', { name: recipient.displayName })}</p>

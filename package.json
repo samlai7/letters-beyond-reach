@@ -1,7 +1,7 @@
 {
   "name": "letters-to-faraway",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A local-first, encrypted place to write letters to someone who cannot receive them.",
   "license": "AGPL-3.0-or-later",
   "repository": {

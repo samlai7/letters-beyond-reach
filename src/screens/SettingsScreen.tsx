@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
 import { useI18n } from '../i18n'
 import { MIN_NEW_PASSPHRASE_LENGTH } from '../lib/vault'
+import type { BackupImportSummary } from '../lib/vault'
 import type { Letterface } from './EditorScreen'
 
 interface SettingsScreenProps {
@@ -13,6 +14,7 @@ interface SettingsScreenProps {
   letterface: Letterface
   storagePersistent: boolean | null
   canInstall: boolean
+  currentMailboxSummary: Pick<BackupImportSummary, 'recipients' | 'sealedLetters' | 'hasDraft'>
   onBack: () => void
   onEnableLock: (passphrase: string) => Promise<void>
   onChangeLock: (currentPassphrase: string, newPassphrase: string) => Promise<void>
@@ -20,6 +22,7 @@ interface SettingsScreenProps {
   onSoundChange: (enabled: boolean) => void
   onLetterfaceChange: (letterface: Letterface) => void
   onExportBackup: (password: string) => Promise<Blob>
+  onInspectBackup: (file: File, password: string) => Promise<BackupImportSummary>
   onImportBackup: (file: File, password: string) => Promise<void>
   onRequestPersistence: () => Promise<boolean>
   onInstall: () => Promise<void>
@@ -37,6 +40,7 @@ export function SettingsScreen({
   letterface,
   storagePersistent,
   canInstall,
+  currentMailboxSummary,
   onBack,
   onEnableLock,
   onChangeLock,
@@ -44,6 +48,7 @@ export function SettingsScreen({
   onSoundChange,
   onLetterfaceChange,
   onExportBackup,
+  onInspectBackup,
   onImportBackup,
   onRequestPersistence,
   onInstall,
@@ -51,7 +56,7 @@ export function SettingsScreen({
   onHelp,
   onInitialModalConsumed,
 }: SettingsScreenProps) {
-  const { locale, t } = useI18n()
+  const { formatDate, locale, t } = useI18n()
   const sourceURL = import.meta.env.VITE_SOURCE_URL?.trim()
   const sourceRevision = import.meta.env.VITE_SOURCE_REVISION?.trim()
   const [modal, setModal] = useState<SettingsModal>(null)
@@ -61,10 +66,12 @@ export function SettingsScreen({
   const [backupPassword, setBackupPassword] = useState('')
   const [resetPhrase, setResetPhrase] = useState('')
   const [restoreFile, setRestoreFile] = useState<File | null>(null)
+  const [restorePreview, setRestorePreview] = useState<BackupImportSummary | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
+  const restorePreviewHeadingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     if (!initialModal) return
@@ -85,8 +92,13 @@ export function SettingsScreen({
     setBackupPassword('')
     setResetPhrase('')
     setRestoreFile(null)
+    setRestorePreview(null)
     if (fileRef.current) fileRef.current.value = ''
   }, [modal])
+
+  useEffect(() => {
+    if (restorePreview) restorePreviewHeadingRef.current?.focus()
+  }, [restorePreview])
 
   const openModal = (value: SettingsModal) => {
     setError('')
@@ -97,6 +109,7 @@ export function SettingsScreen({
     setBackupPassword('')
     setResetPhrase('')
     setRestoreFile(null)
+    setRestorePreview(null)
     setModal(value)
   }
 
@@ -283,17 +296,54 @@ export function SettingsScreen({
           if (!backupPassword) { setError(t('settings.restorePasswordError')); return }
           setBusy(true); setError('')
           try {
+            if (!restorePreview) {
+              setRestorePreview(await onInspectBackup(restoreFile, backupPassword))
+              return
+            }
             await onImportBackup(restoreFile, backupPassword)
             setModal(null)
             setNotice(t('settings.restoreSuccess'))
           } catch { setError(t('settings.restoreError')) } finally { setBusy(false) }
         }}>
-          <p className="modal-copy">{t('settings.restoreIntro')}</p>
-          <input ref={fileRef} className="sr-only" type="file" accept=".jiyuan,application/json" disabled={busy} onChange={(event) => setRestoreFile(event.target.files?.[0] ?? null)} />
+          {restorePreview ? (
+            <section className="restore-preview" aria-labelledby="restore-preview-title">
+              <h3 id="restore-preview-title" ref={restorePreviewHeadingRef} tabIndex={-1}>{t('settings.restorePreviewTitle')}</h3>
+              <div className="restore-preview__columns">
+                <section>
+                  <h4>{t('settings.restoreCurrentSummary')}</h4>
+                  <dl>
+                    <div><dt>{t('settings.restorePreviewRecipients')}</dt><dd>{currentMailboxSummary.recipients}</dd></div>
+                    <div><dt>{t('settings.restorePreviewLetters')}</dt><dd>{currentMailboxSummary.sealedLetters}</dd></div>
+                    <div><dt>{t('settings.restorePreviewDraft')}</dt><dd>{t(currentMailboxSummary.hasDraft ? 'settings.restorePreviewDraftYes' : 'settings.restorePreviewDraftNo')}</dd></div>
+                  </dl>
+                </section>
+                <section>
+                  <h4>{t('settings.restoreBackupSummary')}</h4>
+                  <dl>
+                    <div><dt>{t('settings.restorePreviewCreated')}</dt><dd><time dateTime={restorePreview.exportedAt}>{formatDate(restorePreview.exportedAt, { dateStyle: 'medium', timeStyle: 'short' })}</time></dd></div>
+                    <div><dt>{t('settings.restorePreviewRecipients')}</dt><dd>{restorePreview.recipients}</dd></div>
+                    <div><dt>{t('settings.restorePreviewLetters')}</dt><dd>{restorePreview.sealedLetters}</dd></div>
+                    <div><dt>{t('settings.restorePreviewDraft')}</dt><dd>{t(restorePreview.hasDraft ? 'settings.restorePreviewDraftYes' : 'settings.restorePreviewDraftNo')}</dd></div>
+                  </dl>
+                </section>
+              </div>
+              <p className="form-note"><Icon name="lock" />{t('settings.restorePreviewNotice')}</p>
+              <button className="quiet-link" type="button" onClick={() => openModal('backup')}>{t('settings.restoreBackupCurrent')}</button>
+            </section>
+          ) : <p className="modal-copy">{t('settings.restoreIntro')}</p>}
+          <input ref={fileRef} className="sr-only" type="file" accept=".jiyuan,application/json" aria-label={t('settings.restoreChoose')} tabIndex={-1} disabled={busy} onChange={(event) => {
+            setRestoreFile(event.target.files?.[0] ?? null)
+            setRestorePreview(null)
+            setError('')
+          }} />
           <button className="file-picker" type="button" disabled={busy} onClick={() => fileRef.current?.click()}><Icon name="upload" /><span>{restoreFile ? restoreFile.name : t('settings.restoreChoose')}</span></button>
-          <label className="field"><span>{t('settings.backupPassword')}</span><input type="password" value={backupPassword} disabled={busy} maxLength={1024} onChange={(event) => setBackupPassword(event.target.value)} autoComplete="current-password" /></label>
+          <label className="field"><span>{t('settings.backupPassword')}</span><input type="password" value={backupPassword} disabled={busy} maxLength={1024} onChange={(event) => {
+            setBackupPassword(event.target.value)
+            setRestorePreview(null)
+            setError('')
+          }} autoComplete="current-password" /></label>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
-          <div className="modal-actions"><button className="button button--secondary" type="button" disabled={busy} onClick={() => setModal(null)}>{t('common.cancel')}</button><button className="button button--danger" type="submit" disabled={busy}>{busy ? t('settings.restoreVerifying') : t('settings.restoreAction')}</button></div>
+          <div className="modal-actions"><button className="button button--secondary" type="button" disabled={busy} onClick={() => setModal(null)}>{t('common.cancel')}</button><button className={`button ${restorePreview ? 'button--danger' : 'button--primary'}`} type="submit" disabled={busy}>{busy ? t(restorePreview ? 'settings.restoreConfirming' : 'settings.restoreInspecting') : t(restorePreview ? 'settings.restoreConfirm' : 'settings.restoreInspect')}</button></div>
         </form>
       </Modal>
 
