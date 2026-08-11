@@ -52,16 +52,16 @@ test('language placement and the complete local letter journey', async ({ page }
   })).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Interface language' })).toHaveValue('en')
 
-  await page.getByRole('button', { name: 'Write a letter' }).click()
+  await page.getByRole('button', { name: 'Continue unfinished letter' }).click()
   await expect(page.getByRole('textbox', { name: 'Letter' })).toHaveValue(syntheticBody)
 
   await page.getByRole('button', { name: 'Seal this letter' }).click()
   const sealDialog = page.getByRole('dialog', { name: 'Seal this letter?' })
   await expect(sealDialog).toBeVisible()
   await sealDialog.getByRole('textbox', { name: 'Give this letter a title' }).fill(syntheticTitle)
-  await sealDialog.getByRole('button', { name: 'Send into the distance' }).click()
+  await sealDialog.getByRole('button', { name: 'Seal and put away' }).click()
 
-  await expect(page.getByRole('heading', { level: 1, name: 'This letter is safely put away.' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'This letter is sealed and stored in your faraway mailbox.' })).toBeVisible()
   await page.getByRole('button', { name: 'Open the faraway mailbox' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: `Letters to ${syntheticRecipient}` })).toBeVisible()

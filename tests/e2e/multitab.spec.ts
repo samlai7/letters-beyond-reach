@@ -56,7 +56,9 @@ test('a full restore revokes a peer tab without leaving it in recovery', async (
   const restore = page.getByRole('dialog', { name: 'Restore from backup' })
   await restore.locator('input[type="file"]').setInputFiles(resolve('tests/fixtures/v1-synthetic.jiyuan'))
   await restore.getByLabel('Backup password').fill('synthetic-fixture-password-v1')
-  await restore.getByRole('button', { name: 'Verify and replace' }).click()
+  await restore.getByRole('button', { name: 'Verify backup' }).click()
+  await expect(restore.getByRole('heading', { name: 'Before replacing this mailbox' })).toBeVisible()
+  await restore.getByRole('button', { name: 'Replace current mailbox' }).click()
   await expect(page.getByRole('status')).toContainText('verified and restored')
 
   await expect(otherPage.getByRole('heading', {

@@ -4,6 +4,8 @@ The repository root is intentionally kept for the product entry point and standa
 
 ## Product and design
 
+- [UX stage review: trust and continuity](product/UX_STAGE_2026-08-11.md)
+- [v0.2 execution plan](product/V0.2_EXECUTION_PLAN.md)
 - [Product decisions](design/PRODUCT_DECISIONS.md)
 - [Design system](design/DESIGN_SYSTEM.md)
 - [Architecture](ARCHITECTURE.md)

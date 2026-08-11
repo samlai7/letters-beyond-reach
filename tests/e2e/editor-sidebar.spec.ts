@@ -23,7 +23,7 @@ async function reopenExistingDraft(page: Page) {
     level: 1,
     name: 'Some letters cannot arrive, but are still worth writing.',
   })).toBeVisible()
-  await page.getByRole('button', { name: 'Write a letter' }).click()
+  await page.getByRole('button', { name: 'Continue unfinished letter' }).click()
   await expect(page.getByRole('textbox', { name: 'Letter' })).toBeVisible()
 }
 
@@ -48,6 +48,13 @@ test('the writing sidebar adapts without changing the draft', async ({ page }) =
     await mobilePrompts.click()
     await expect(mobilePrompts).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByRole('button', { name: 'Lately, I…' })).toBeVisible()
+    await expect(letter).toHaveValue(syntheticBody)
+
+    await page.setViewportSize({ width: 320, height: 720 })
+    await expect.poll(async () => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    await expect(page.getByRole('combobox', { name: 'Recipient' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Pause here' })).toBeAttached()
+    await expect(page.getByRole('button', { name: 'Seal this letter' })).toBeAttached()
     await expect(letter).toHaveValue(syntheticBody)
     return
   }
@@ -88,7 +95,7 @@ test('the writing sidebar adapts without changing the draft', async ({ page }) =
   expect(hiddenControlsCanTakeFocus).toBe(false)
 
   await expect(page.getByRole('status')).toContainText('Draft saved', { timeout: 10_000 })
-  await page.getByRole('button', { name: 'Put away for now' }).click()
+  await page.getByRole('button', { name: 'Pause here' }).click()
   await reopenExistingDraft(page)
 
   await expect(page.getByRole('button', { name: 'Expand writing sidebar' })).toHaveAttribute('aria-expanded', 'false')
@@ -106,5 +113,13 @@ test('the writing sidebar adapts without changing the draft', async ({ page }) =
   await expect.poll(async () => Math.round((await rail.boundingBox())?.width ?? 0)).toBeGreaterThan(200)
   await expect(page.getByRole('combobox', { name: 'Recipient' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'If you are unsure where to begin' })).toBeVisible()
+  await expect(letter).toHaveValue(syntheticBody)
+
+  // A 720 CSS-pixel viewport represents the reflow pressure of a 1440-pixel
+  // desktop window at approximately 200% browser zoom.
+  await page.setViewportSize({ width: 720, height: 450 })
+  await expect.poll(async () => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(720)
+  await expect(page.locator('.editor-rail')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Not sure where to begin?' })).toBeVisible()
   await expect(letter).toHaveValue(syntheticBody)
 })

@@ -79,7 +79,7 @@ describe('I18nProvider', () => {
   it('lets people change language directly from the home screen', () => {
     render(
       <I18nProvider>
-        <HomeScreen onWrite={() => {}} onMailbox={() => {}} onSettings={() => {}} onHelp={() => {}} />
+        <HomeScreen hasDraft={false} onWrite={() => {}} onStartAnother={() => {}} onMailbox={() => {}} onSettings={() => {}} onHelp={() => {}} />
       </I18nProvider>,
     )
 

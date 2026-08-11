@@ -4,18 +4,37 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+No changes are recorded after v0.2.0.
+
+## [0.2.0] - 2026-08-11
+
+This section describes the v0.2.0 source release. It does not by itself establish a hosted service or an independent security audit.
+
 ### Added
 
-- Product-led Chinese and English READMEs with independently localized, privacy-reviewed desktop and mobile screenshots generated from explicitly fictional content.
-- English is now the default repository introduction, with the complete simplified-Chinese introduction retained as `README.zh-CN.md`.
-- A cleaner repository layout that keeps community health files under `.github/` and supporting product, engineering, privacy, and legal documentation under `docs/`.
-- Public-maintenance policies covering security, privacy, contributions, community conduct, trademarks, third-party notices, and known limitations.
-- Technical documentation for architecture, threat boundaries, cryptography, backups, deployment, testing, and releases.
-- Repository hygiene, continuous integration, CodeQL scanning, dependency updates, and issue and pull-request templates.
+- A home-screen continuation state that reveals neither the unfinished letter's recipient nor its text, plus an explicit path to start another letter.
+- A shared two-stage draft-intent flow across the home screen, editor, mailbox, and sealed-letter reader. The safe default continues the existing draft; permanent loss requires a second confirmation.
+- Save-failure recovery with an explicit retry and a typed-text clipboard rescue path. Long typed letters now grow with the paper instead of scrolling inside the text field.
+- Source-aware Settings navigation, preserving the current writing context and restoring a reasonable editor scroll position.
+- A quiet, session-scoped backup reminder that becomes relevant again after a newer letter is sealed.
+- Non-destructive encrypted-backup inspection and a content-free comparison of current and backup mailbox counts before an explicit replacement confirmation.
+- A staged product review and v0.2 acceptance contract under `docs/product/`.
+- Focused regression coverage for draft ownership, settings continuity, save recovery, long letters, backup freshness, backup preview, local-date rollover, and desktop/mobile journeys.
 
-### Fixed
+### Changed
 
-- Editing drafts now show the current local calendar day, update at local midnight or when the page resumes, and keep the date fixed once the letter is sealed.
+- System actions now describe their actual state changes: pause, seal and put away, write another letter, leave for now, and remind next time. They no longer imply delivery, a linked postscript, therapeutic progress, or guaranteed storage safety.
+- Device-oriented privacy copy now says the mailbox is stored in the current browser and not uploaded.
+- The first sealed letter appears before the optional backup task in the mailbox.
+- Editing drafts show the current local calendar day, update at local midnight or when the page resumes, and keep the date fixed once the letter is sealed.
+- Product documentation now presents English by default, retains a complete simplified-Chinese introduction, and uses independently localized screenshots made only from explicitly fictional content.
+
+### Security and integrity
+
+- Ordinary autosave can no longer change the recipient of an existing draft, even if a UI caller is faulty.
+- Empty-draft reassignment and permanent draft replacement use explicit compare-and-swap operations that recheck the recipient, revision, and vault generation atomically.
+- Backup inspection authenticates and validates the file without rotating keys, changing records, or touching the current vault; confirmation still repeats validation before the existing atomic import.
+- IndexedDB schema version 1, encrypted-record AAD, and `.jiyuan` backup version 1 remain unchanged and compatibility-tested.
 
 ## [0.1.0] - Unreleased
 
@@ -25,7 +44,7 @@ This section describes the initial release candidate. It is not evidence that `0
 
 - Local-first writing for typed and handwritten letters on mobile and desktop.
 - Simplified Chinese, traditional Chinese, and English interfaces with first-screen language selection.
-- Recipient management, one autosaved draft, two-step sealing, private mailbox reading, postscripts, and permanent deletion.
+- Recipient management, one autosaved draft, two-step sealing, private mailbox reading, follow-up letters, and permanent deletion.
 - A persistent, accessible collapsible writing sidebar on desktop and tablet layouts, with the existing compact prompt disclosure retained on mobile.
 - A4 print and PDF-oriented layouts, including searchable typed text and vector handwriting.
 - IndexedDB storage with AES-GCM-encrypted record payloads, default device mode, and optional passphrase mode.

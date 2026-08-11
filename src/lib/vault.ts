@@ -832,6 +832,18 @@ async function decryptBackup(
   }
 }
 
+/**
+ * Authenticates and validates an encrypted backup without changing the open
+ * vault, its generation, or any encrypted records.
+ */
+export async function inspectBackup(
+  serialized: string,
+  backupPassword: string,
+): Promise<BackupImportSummary> {
+  const payload = await decryptBackup(serialized, backupPassword);
+  return summarizeBackup(payload);
+}
+
 async function encryptBackupPayloadRecords(
   payload: BackupPayload,
   key: CryptoKey,
@@ -1222,16 +1234,20 @@ export class VaultSession {
     expectedRevision?: number | null,
   ): Promise<Letter> {
     if (!isObject(input)) throw new VaultValidationError("草稿不是有效格式。");
-    const recipient = await this.getRecipient(input.recipientId);
-    if (!recipient) throw new VaultNotFoundError("请选择一位仍在信箱里的收信人。");
-
     const current = await this.getDraft();
     if (current && input.id && input.id !== current.id) {
       throw new VaultConflictError("信箱里已经有另一封未完成的草稿。");
     }
+    if (current && input.recipientId !== current.recipientId) {
+      throw new VaultConstraintError(
+        "已开始的草稿不能改寄给另一位收信人。",
+      );
+    }
     if (input.id && !isSafeId(input.id)) {
       throw new VaultValidationError("草稿编号不是有效格式。");
     }
+    const recipient = await this.getRecipient(input.recipientId);
+    if (!recipient) throw new VaultNotFoundError("请选择一位仍在信箱里的收信人。");
     const timestamp = now();
     const next: Letter = {
       id: current?.id ?? input.id ?? makeId("letter"),
@@ -1267,6 +1283,113 @@ export class VaultSession {
         expected,
         this.#expectedGeneration,
         recipientStorageKey(input.recipientId),
+      );
+      return next;
+    } catch (error) {
+      translateDatabaseError(error);
+    }
+  }
+
+  /**
+   * Explicitly moves the sole draft to another recipient, but only while the
+   * draft contains no typed text, pen strokes, or title. The revision check and
+   * recipient-existence check are repeated by the atomic database write.
+   */
+  async reassignEmptyDraft(
+    targetRecipientId: string,
+    expectedRevision: number,
+  ): Promise<Letter> {
+    if (!isSafeId(targetRecipientId)) {
+      throw new VaultValidationError("收信人编号无效。");
+    }
+    const current = await this.getDraft();
+    if (!current) throw new VaultNotFoundError("还没有可以更换收信人的草稿。");
+    if (current.revision !== expectedRevision) {
+      throw new VaultConflictError("草稿已经改变，请确认最新内容后再试。");
+    }
+    if (hasLetterContent(current) || Boolean(current.title?.trim())) {
+      throw new VaultConstraintError(
+        "这封草稿已经有内容，不能改寄给另一位收信人。",
+      );
+    }
+    if (current.recipientId === targetRecipientId) return current;
+
+    const recipient = await this.getRecipient(targetRecipientId);
+    if (!recipient) throw new VaultNotFoundError("请选择一位仍在信箱里的收信人。");
+    const next: Letter = {
+      ...current,
+      recipientId: targetRecipientId,
+      revision: current.revision + 1,
+      updatedAt: now(),
+    };
+    assertLetter(next);
+    const record = await encryptRecord(
+      this.#key(),
+      "draft",
+      "draft",
+      next.revision,
+      next,
+    );
+    try {
+      await compareAndSwapDraftForRecipient(
+        record,
+        expectedRevision,
+        this.#expectedGeneration,
+        recipientStorageKey(targetRecipientId),
+      );
+      return next;
+    } catch (error) {
+      translateDatabaseError(error);
+    }
+  }
+
+  /**
+   * Atomically replaces the sole draft after the user has explicitly chosen
+   * to discard it and start a new letter. This is deliberately separate from
+   * ordinary autosave so a recipient change can never happen accidentally.
+   */
+  async replaceDraftWithEmpty(
+    targetRecipientId: string,
+    expectedRevision: number,
+  ): Promise<Letter> {
+    if (!isSafeId(targetRecipientId)) {
+      throw new VaultValidationError("收信人编号无效。");
+    }
+    const current = await this.getDraft();
+    if (!current) throw new VaultNotFoundError("还没有可以放弃的草稿。");
+    if (current.revision !== expectedRevision) {
+      throw new VaultConflictError("草稿已经改变，请确认最新内容后再试。");
+    }
+    const recipient = await this.getRecipient(targetRecipientId);
+    if (!recipient) throw new VaultNotFoundError("请选择一位仍在信箱里的收信人。");
+
+    const timestamp = now();
+    const next: Letter = {
+      id: makeId("letter"),
+      recipientId: targetRecipientId,
+      mode: "typed",
+      body: "",
+      strokes: [],
+      canvasAspect: 1,
+      state: "draft",
+      revision: current.revision + 1,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    };
+    assertLetter(next);
+    const record = await encryptRecord(
+      this.#key(),
+      "draft",
+      "draft",
+      next.revision,
+      next,
+    );
+    try {
+      await compareAndSwapDraftForRecipient(
+        record,
+        expectedRevision,
+        this.#expectedGeneration,
+        recipientStorageKey(targetRecipientId),
       );
       return next;
     } catch (error) {

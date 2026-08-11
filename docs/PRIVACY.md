@@ -17,7 +17,7 @@ Encrypted record payloads contain recipient details, drafts, sealed letters, tit
 The application also stores non-content preferences in `localStorage`:
 
 - `jiyuan:locale`;
-- `jiyuan:backup-nudge-dismissed`;
+- `jiyuan:lastBackupAt` (the time when the current mailbox most recently matched an exported or successfully restored backup, without letter content);
 - `jiyuan:letterface`;
 - `jiyuan:editorRail`;
 - `jiyuan:sound`.
